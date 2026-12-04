@@ -3,6 +3,7 @@ import {
   ArrowDownToLine,
   ArrowLeft,
   ArrowRight,
+  Bookmark,
   Globe,
   Loader2,
   Minus,
@@ -13,15 +14,22 @@ import {
   Settings,
   Sparkles,
   Square,
+  Star,
   X
 } from 'lucide-react'
+import { LUMINA_BOOKMARKS_URL } from '@shared/types'
 import { useBrowserStore } from '../store/useBrowserStore'
+import { normalizeUrlKey } from './BookmarkProView'
 
 interface TopChromeProps {
   onAskAiFromOmnibox: (question: string) => void
+  onQuickBookmark: () => Promise<void> | void
 }
 
-export const TopChrome: React.FC<TopChromeProps> = ({ onAskAiFromOmnibox }) => {
+export const TopChrome: React.FC<TopChromeProps> = ({
+  onAskAiFromOmnibox,
+  onQuickBookmark
+}) => {
   const {
     tabs,
     activeTabId,
@@ -29,6 +37,7 @@ export const TopChrome: React.FC<TopChromeProps> = ({ onAskAiFromOmnibox }) => {
     profiles,
     settings,
     updateStatus,
+    bookmarksData,
     isAiPanelOpen,
     toggleAiPanel,
     setSettingsOpen,
@@ -36,6 +45,14 @@ export const TopChrome: React.FC<TopChromeProps> = ({ onAskAiFromOmnibox }) => {
   } = useBrowserStore()
 
   const activeTab = tabs.find((t) => t.id === activeTabId)
+  const isBookmarksTab = activeTab?.url === LUMINA_BOOKMARKS_URL
+  const isCurrentTabBookmarked = Boolean(
+    activeTab &&
+      !isBookmarksTab &&
+      bookmarksData?.bookmarks.some(
+        (b) => normalizeUrlKey(b.url) === normalizeUrlKey(activeTab.url)
+      )
+  )
   const [address, setAddress] = useState('')
   const [isFocused, setIsFocused] = useState(false)
 
@@ -126,6 +143,8 @@ export const TopChrome: React.FC<TopChromeProps> = ({ onAskAiFromOmnibox }) => {
                 >
                   {tab.isLoading ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin text-lunuba-gold shrink-0" />
+                  ) : tab.url === LUMINA_BOOKMARKS_URL ? (
+                    <Bookmark className="w-3.5 h-3.5 text-lunuba-gold fill-lunuba-gold shrink-0" />
                   ) : tab.favicon ? (
                     <img src={tab.favicon} alt="" className="w-3.5 h-3.5 rounded-sm shrink-0" />
                   ) : (
@@ -235,6 +254,8 @@ export const TopChrome: React.FC<TopChromeProps> = ({ onAskAiFromOmnibox }) => {
           >
             {address.trim().startsWith('?') ? (
               <Sparkles className="w-3.5 h-3.5 text-lunuba-gold shrink-0" />
+            ) : isBookmarksTab && !isFocused ? (
+              <Bookmark className="w-3.5 h-3.5 text-lunuba-gold fill-lunuba-gold shrink-0" />
             ) : (
               <Globe className="w-3.5 h-3.5 text-lunuba-muted shrink-0" />
             )}
@@ -251,10 +272,33 @@ export const TopChrome: React.FC<TopChromeProps> = ({ onAskAiFromOmnibox }) => {
               placeholder="Digite um endereço, pesquise ou comece com ? para perguntar à IA..."
               className="flex-1 bg-transparent text-xs text-lunuba-ink placeholder:text-lunuba-muted/70 outline-none select-text"
             />
-            {address.trim().startsWith('?') && (
+            {address.trim().startsWith('?') ? (
               <span className="hidden sm:inline-block text-[0.65rem] font-medium px-1.5 py-0.5 rounded bg-lunuba-goldSoft text-[#9A740E] shrink-0">
                 Perguntar ao Gemini
               </span>
+            ) : (
+              activeTab &&
+              !isBookmarksTab && (
+                <button
+                  type="button"
+                  onClick={() => void onQuickBookmark()}
+                  className={`p-1 rounded-md transition-colors shrink-0 ${
+                    isCurrentTabBookmarked
+                      ? 'text-lunuba-gold hover:bg-lunuba-goldSoft'
+                      : 'text-lunuba-muted hover:text-lunuba-gold hover:bg-lunuba-surface'
+                  }`}
+                  title={
+                    isCurrentTabBookmarked
+                      ? 'Editar favorito salvo (Ctrl+D)'
+                      : 'Salvar esta página nos favoritos (Ctrl+D)'
+                  }
+                  aria-label="Favoritar página atual"
+                >
+                  <Star
+                    className={`w-3.5 h-3.5 ${isCurrentTabBookmarked ? 'fill-lunuba-gold' : ''}`}
+                  />
+                </button>
+              )
             )}
           </div>
         </form>
@@ -283,6 +327,23 @@ export const TopChrome: React.FC<TopChromeProps> = ({ onAskAiFromOmnibox }) => {
               <span>Atualizar{updateStatus.version ? ` v${updateStatus.version}` : ''}</span>
             </button>
           )}
+
+          <button
+            onClick={() => void window.lunuba.tabs.openBookmarks(activeProfileId)}
+            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all border ${
+              isBookmarksTab
+                ? 'bg-lunuba-goldSoft text-[#9A740E] border-lunuba-gold/40 shadow-sm'
+                : 'bg-white text-lunuba-ink border-lunuba-border hover:bg-lunuba-surface'
+            }`}
+            title="Abrir BookmarkPro — Gerenciador de Favoritos (Alt+B)"
+          >
+            <Bookmark
+              className={`w-3.5 h-3.5 ${
+                isBookmarksTab ? 'text-lunuba-gold fill-lunuba-gold' : 'text-lunuba-gold'
+              }`}
+            />
+            <span className="hidden lg:inline">Favoritos</span>
+          </button>
 
           <button
             onClick={() => setSettingsOpen(true)}

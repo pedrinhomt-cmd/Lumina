@@ -1,5 +1,6 @@
 import React from 'react'
-import { Globe, Loader2, Plus, X } from 'lucide-react'
+import { Bookmark, Globe, Loader2, Plus, X } from 'lucide-react'
+import { LUMINA_BOOKMARKS_URL } from '@shared/types'
 import { useBrowserStore } from '../store/useBrowserStore'
 
 export const SidebarTabs: React.FC = () => {
@@ -35,6 +36,8 @@ export const SidebarTabs: React.FC = () => {
             >
               {tab.isLoading ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin text-lunuba-gold shrink-0" />
+              ) : tab.url === LUMINA_BOOKMARKS_URL ? (
+                <Bookmark className="w-3.5 h-3.5 text-lunuba-gold fill-lunuba-gold shrink-0" />
               ) : tab.favicon ? (
                 <img src={tab.favicon} alt="" className="w-3.5 h-3.5 rounded-sm shrink-0" />
               ) : (

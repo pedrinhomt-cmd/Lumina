@@ -75,6 +75,42 @@ export interface UpdateStatus {
   error?: string
 }
 
+export const LUMINA_BOOKMARKS_URL = 'lumina://bookmarks'
+
+export interface BookmarkCategory {
+  id: string
+  profileId: string
+  title: string
+  parentId?: string | null
+  fullPath: string
+  color: string
+  createdAt: number
+}
+
+export interface BookmarkItem {
+  id: string
+  profileId: string
+  categoryId: string | null
+  title: string
+  url: string
+  favicon?: string
+  createdAt: number
+}
+
+export interface BookmarkLinkStatus {
+  status: 'online' | 'broken' | 'checking'
+  code: string | number
+  error?: string
+  testedAt: number
+}
+
+export interface ProfileBookmarksData {
+  categories: BookmarkCategory[]
+  bookmarks: BookmarkItem[]
+  linkStatuses: Record<string, BookmarkLinkStatus>
+  viewMode: 'grid' | 'list'
+}
+
 export interface StreamEvent {
   requestId: string
   type: 'chunk' | 'done' | 'error'

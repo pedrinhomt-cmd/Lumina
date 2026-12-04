@@ -1,5 +1,13 @@
 import { create } from 'zustand'
-import type { AppSettings, ChatMessage, ProfileInfo, Skill, TabInfo, UpdateStatus } from '@shared/types'
+import type {
+  AppSettings,
+  ChatMessage,
+  ProfileBookmarksData,
+  ProfileInfo,
+  Skill,
+  TabInfo,
+  UpdateStatus
+} from '@shared/types'
 
 interface BrowserState {
   tabs: TabInfo[]
@@ -9,10 +17,12 @@ interface BrowserState {
   skills: Skill[]
   settings: AppSettings | null
   updateStatus: UpdateStatus | null
+  bookmarksData: ProfileBookmarksData | null
 
   // UI state
   isAiPanelOpen: boolean
   isSettingsOpen: boolean
+  isQuickBookmarkOpen: boolean
   includeActiveTab: boolean
   extraContextTabIds: string[]
 
@@ -27,8 +37,10 @@ interface BrowserState {
   setSkills: (skills: Skill[]) => void
   setSettings: (settings: AppSettings) => void
   setUpdateStatus: (status: UpdateStatus) => void
+  setBookmarksData: (data: ProfileBookmarksData) => void
   toggleAiPanel: (force?: boolean) => void
   setSettingsOpen: (open: boolean) => void
+  setQuickBookmarkOpen: (open: boolean) => void
   setIncludeActiveTab: (include: boolean) => void
   toggleExtraContextTab: (tabId: string) => void
   clearExtraContextTabs: () => void
@@ -38,7 +50,7 @@ interface BrowserState {
   clearChat: () => void
 }
 
-export const useBrowserStore = create<BrowserState>((set) => ({
+export const useBrowserStore = create<BrowserState>((set, get) => ({
   tabs: [],
   activeTabId: null,
   activeProfileId: 'work',
@@ -46,9 +58,11 @@ export const useBrowserStore = create<BrowserState>((set) => ({
   skills: [],
   settings: null,
   updateStatus: null,
+  bookmarksData: null,
 
   isAiPanelOpen: typeof window !== 'undefined' ? window.innerWidth >= 960 : true,
   isSettingsOpen: false,
+  isQuickBookmarkOpen: false,
   includeActiveTab: true,
   extraContextTabIds: [],
 
@@ -68,6 +82,7 @@ export const useBrowserStore = create<BrowserState>((set) => ({
   setSkills: (skills) => set({ skills }),
   setSettings: (settings) => set({ settings }),
   setUpdateStatus: (updateStatus) => set({ updateStatus }),
+  setBookmarksData: (bookmarksData) => set({ bookmarksData }),
 
   toggleAiPanel: (force) =>
     set((state) => ({
@@ -75,8 +90,15 @@ export const useBrowserStore = create<BrowserState>((set) => ({
     })),
 
   setSettingsOpen: (open) => {
-    window.lunuba.tabs.setVisibility(!open)
+    const anyModalOpen = open || get().isQuickBookmarkOpen
+    window.lunuba.tabs.setVisibility(!anyModalOpen)
     set({ isSettingsOpen: open })
+  },
+
+  setQuickBookmarkOpen: (open) => {
+    const anyModalOpen = open || get().isSettingsOpen
+    window.lunuba.tabs.setVisibility(!anyModalOpen)
+    set({ isQuickBookmarkOpen: open })
   },
 
   setIncludeActiveTab: (include) => set({ includeActiveTab: include }),

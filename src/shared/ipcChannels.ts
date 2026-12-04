@@ -16,6 +16,22 @@ export const IPC = {
   PROFILE_LIST: 'profile:list',
   PROFILE_SWITCH: 'profile:switch',
 
+  // Bookmarks (BookmarkPro Native Integration)
+  TAB_OPEN_BOOKMARKS: 'tab:open-bookmarks',
+  BOOKMARKS_GET: 'bookmarks:get',
+  BOOKMARKS_SAVE_ITEM: 'bookmarks:save-item',
+  BOOKMARKS_DELETE_ITEMS: 'bookmarks:delete-items',
+  BOOKMARKS_MOVE_ITEM: 'bookmarks:move-item',
+  BOOKMARKS_SAVE_CATEGORY: 'bookmarks:save-category',
+  BOOKMARKS_DELETE_CATEGORY: 'bookmarks:delete-category',
+  BOOKMARKS_IMPORT_BATCH: 'bookmarks:import-batch',
+  BOOKMARKS_CLEAR_ALL: 'bookmarks:clear-all',
+  BOOKMARKS_CHECK_URL: 'bookmarks:check-url',
+  BOOKMARKS_CLEAR_STATUSES: 'bookmarks:clear-statuses',
+  BOOKMARKS_SET_VIEW_MODE: 'bookmarks:set-view-mode',
+  BOOKMARKS_CHANGED: 'bookmarks:changed',
+  BOOKMARKS_QUICK_TRIGGER: 'bookmarks:quick-trigger',
+
   // AI & Context
   AI_SEND_MESSAGE: 'ai:send-message',
   AI_STREAM_EVENT: 'ai:stream-event',

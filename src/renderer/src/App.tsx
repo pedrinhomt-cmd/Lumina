@@ -1,10 +1,12 @@
 import React, { useCallback, useEffect, useRef } from 'react'
-import type { UiScaleOption } from '@shared/types'
+import { LUMINA_BOOKMARKS_URL, type UiScaleOption } from '@shared/types'
 import { useBrowserStore } from './store/useBrowserStore'
 import { TopChrome } from './components/TopChrome'
 import { SidebarTabs } from './components/SidebarTabs'
 import { AiChatPanel } from './components/AiChatPanel'
 import { SettingsModal } from './components/SettingsModal'
+import { BookmarkProView, normalizeUrlKey } from './components/BookmarkProView'
+import { QuickBookmarkModal } from './components/QuickBookmarkModal'
 
 function computeRootFontSizePercent(uiScale: UiScaleOption | undefined): number {
   if (typeof uiScale === 'number') {
@@ -25,19 +27,49 @@ export default function App(): React.ReactElement {
   const streamingIdRef = useRef<string | null>(null)
 
   const {
+    tabs,
+    activeTabId,
+    activeProfileId,
     settings,
     isAiPanelOpen,
     isSettingsOpen,
+    isQuickBookmarkOpen,
     setTabState,
     setProfiles,
     setSkills,
     setSettings,
     setUpdateStatus,
+    setBookmarksData,
+    setQuickBookmarkOpen,
     toggleAiPanel,
     addMessage,
     appendToMessage,
     setStreaming
   } = useBrowserStore()
+
+  const handleQuickBookmarkActiveTab = useCallback(async () => {
+    const state = useBrowserStore.getState()
+    const currentTab = state.tabs.find((t) => t.id === state.activeTabId)
+    if (!currentTab || currentTab.url === LUMINA_BOOKMARKS_URL) return
+
+    const existing = state.bookmarksData?.bookmarks.find(
+      (b) => normalizeUrlKey(b.url) === normalizeUrlKey(currentTab.url)
+    )
+
+    // Se ainda não está nos favoritos, salva imediatamente com 1 clique e abre o modal para ajustar pasta/nome
+    if (!existing) {
+      const defaultCatId = state.bookmarksData?.categories[0]?.id ?? null
+      const updated = await window.lunuba.bookmarks.saveItem(state.activeProfileId, {
+        title: currentTab.title || currentTab.url,
+        url: currentTab.url,
+        categoryId: defaultCatId,
+        favicon: currentTab.favicon
+      })
+      state.setBookmarksData(updated)
+    }
+
+    state.setQuickBookmarkOpen(true)
+  }, [])
 
   // Bootstrap initial data + IPC subscriptions
   useEffect(() => {
@@ -54,10 +86,23 @@ export default function App(): React.ReactElement {
       setSkills(skills)
       setSettings(loadedSettings)
       setUpdateStatus(initialUpdateStatus)
+
+      const initialBookmarks = await window.lunuba.bookmarks.get(tabState.activeProfileId)
+      setBookmarksData(initialBookmarks)
     })()
 
     const unsubTabs = window.lunuba.tabs.onStateChanged((state) => {
       setTabState(state)
+    })
+
+    const unsubBookmarks = window.lunuba.bookmarks.onChanged(({ profileId, data }) => {
+      if (profileId === useBrowserStore.getState().activeProfileId) {
+        setBookmarksData(data)
+      }
+    })
+
+    const unsubQuickTrigger = window.lunuba.bookmarks.onQuickTrigger(() => {
+      void handleQuickBookmarkActiveTab()
     })
 
     const unsubUpdates = window.lunuba.updates.onStatus((status) => {
@@ -82,10 +127,30 @@ export default function App(): React.ReactElement {
 
     return () => {
       unsubTabs()
+      unsubBookmarks()
+      unsubQuickTrigger()
       unsubUpdates()
       unsubStream()
     }
-  }, [setTabState, setProfiles, setSkills, setSettings, setUpdateStatus, appendToMessage, setStreaming])
+  }, [
+    setTabState,
+    setProfiles,
+    setSkills,
+    setSettings,
+    setUpdateStatus,
+    setBookmarksData,
+    handleQuickBookmarkActiveTab,
+    appendToMessage,
+    setStreaming
+  ])
+
+  // Reload bookmarks whenever user switches profile (Trabalho <-> Pessoal)
+  useEffect(() => {
+    void (async () => {
+      const data = await window.lunuba.bookmarks.get(activeProfileId)
+      setBookmarksData(data)
+    })()
+  }, [activeProfileId, setBookmarksData])
 
   // Sync WebContentsView bounds with the exact viewport container rect
   const syncViewportBounds = useCallback(() => {
@@ -144,11 +209,18 @@ export default function App(): React.ReactElement {
       } else if (e.ctrlKey && e.key.toLowerCase() === 'k') {
         e.preventDefault()
         toggleAiPanel()
+      } else if (e.ctrlKey && e.key.toLowerCase() === 'd') {
+        e.preventDefault()
+        void handleQuickBookmarkActiveTab()
+      } else if (e.altKey && e.key.toLowerCase() === 'b') {
+        e.preventDefault()
+        setQuickBookmarkOpen(false)
+        void window.lunuba.tabs.openBookmarks()
       }
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [toggleAiPanel])
+  }, [toggleAiPanel, handleQuickBookmarkActiveTab, setQuickBookmarkOpen])
 
   const handleSendPrompt = useCallback(
     async (prompt: string) => {
@@ -211,24 +283,32 @@ export default function App(): React.ReactElement {
   )
 
   const layoutMode = settings?.layoutMode ?? 'topbar'
+  const activeTab = tabs.find((t) => t.id === activeTabId)
+  const isBookmarksTabActive = activeTab?.url === LUMINA_BOOKMARKS_URL
 
   return (
     <div className="h-screen w-screen flex flex-col bg-lunuba-bg overflow-hidden">
-      <TopChrome onAskAiFromOmnibox={handleAskAiFromOmnibox} />
+      <TopChrome
+        onAskAiFromOmnibox={handleAskAiFromOmnibox}
+        onQuickBookmark={handleQuickBookmarkActiveTab}
+      />
 
       <div className="flex-1 flex min-h-0 overflow-hidden">
         {layoutMode === 'sidebar' && <SidebarTabs />}
 
-        {/* Native Chromium WebContentsView mounts precisely over this slot */}
+        {/* Native Chromium WebContentsView mounts precisely over this slot (or BookmarkPro internal view) */}
         <main
           ref={viewportRef}
-          className={`${isAiPanelOpen ? 'hidden min-[680px]:block' : 'block'} flex-1 relative bg-white min-w-0`}
+          className={`${isAiPanelOpen ? 'hidden min-[680px]:block' : 'block'} flex-1 relative bg-white min-w-0 overflow-hidden`}
           aria-label="Área de navegação"
-        />
+        >
+          {isBookmarksTabActive && <BookmarkProView />}
+        </main>
 
         {isAiPanelOpen && <AiChatPanel onSendPrompt={handleSendPrompt} />}
       </div>
 
+      {isQuickBookmarkOpen && <QuickBookmarkModal />}
       {isSettingsOpen && <SettingsModal />}
     </div>
   )

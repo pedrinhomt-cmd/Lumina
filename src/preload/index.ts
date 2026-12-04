@@ -1,6 +1,19 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import { IPC } from '@shared/ipcChannels'
-import type { AppSettings, ChatMessage, LayoutBounds, PageContext, ProfileInfo, Skill, StreamEvent, TabInfo, UpdateStatus } from '@shared/types'
+import type {
+  AppSettings,
+  BookmarkCategory,
+  BookmarkLinkStatus,
+  ChatMessage,
+  LayoutBounds,
+  PageContext,
+  ProfileBookmarksData,
+  ProfileInfo,
+  Skill,
+  StreamEvent,
+  TabInfo,
+  UpdateStatus
+} from '@shared/types'
 
 export interface TabStatePayload {
   tabs: TabInfo[]
@@ -31,6 +44,86 @@ const lunubaApi = {
       const listener = (_event: Electron.IpcRendererEvent, state: TabStatePayload): void => callback(state)
       ipcRenderer.on(IPC.TAB_STATE_CHANGED, listener)
       return () => ipcRenderer.removeListener(IPC.TAB_STATE_CHANGED, listener)
+    },
+    openBookmarks: (profileId?: string): Promise<TabInfo> =>
+      ipcRenderer.invoke(IPC.TAB_OPEN_BOOKMARKS, profileId)
+  },
+  bookmarks: {
+    get: (profileId?: string): Promise<ProfileBookmarksData> =>
+      ipcRenderer.invoke(IPC.BOOKMARKS_GET, profileId),
+    saveItem: (
+      profileId: string,
+      payload: {
+        id?: string
+        title: string
+        url: string
+        categoryId: string | null
+        favicon?: string
+      }
+    ): Promise<ProfileBookmarksData> =>
+      ipcRenderer.invoke(IPC.BOOKMARKS_SAVE_ITEM, profileId, payload),
+    deleteItems: (profileId: string, ids: string[]): Promise<ProfileBookmarksData> =>
+      ipcRenderer.invoke(IPC.BOOKMARKS_DELETE_ITEMS, profileId, ids),
+    moveItem: (
+      profileId: string,
+      bookmarkId: string,
+      categoryId: string | null
+    ): Promise<ProfileBookmarksData> =>
+      ipcRenderer.invoke(IPC.BOOKMARKS_MOVE_ITEM, profileId, bookmarkId, categoryId),
+    saveCategory: (
+      profileId: string,
+      payload: { id?: string; title: string; parentId?: string | null; color: string }
+    ): Promise<{ data: ProfileBookmarksData; savedCategory: BookmarkCategory }> =>
+      ipcRenderer.invoke(IPC.BOOKMARKS_SAVE_CATEGORY, profileId, payload),
+    deleteCategory: (
+      profileId: string,
+      categoryId: string,
+      mode: 'move' | 'delete'
+    ): Promise<ProfileBookmarksData> =>
+      ipcRenderer.invoke(IPC.BOOKMARKS_DELETE_CATEGORY, profileId, categoryId, mode),
+    importBatch: (
+      profileId: string,
+      payload: {
+        categories?: { id?: string; title: string; color?: string; parentId?: string | null }[]
+        bookmarks: {
+          title: string
+          url: string
+          categoryId?: string | null
+          categoryName?: string
+          createdAt?: number
+        }[]
+      }
+    ): Promise<ProfileBookmarksData> =>
+      ipcRenderer.invoke(IPC.BOOKMARKS_IMPORT_BATCH, profileId, payload),
+    clearAll: (profileId: string): Promise<ProfileBookmarksData> =>
+      ipcRenderer.invoke(IPC.BOOKMARKS_CLEAR_ALL, profileId),
+    checkUrl: (
+      profileId: string,
+      url: string,
+      timeoutMs?: number
+    ): Promise<BookmarkLinkStatus> =>
+      ipcRenderer.invoke(IPC.BOOKMARKS_CHECK_URL, profileId, url, timeoutMs),
+    clearStatuses: (profileId: string): Promise<ProfileBookmarksData> =>
+      ipcRenderer.invoke(IPC.BOOKMARKS_CLEAR_STATUSES, profileId),
+    setViewMode: (
+      profileId: string,
+      viewMode: 'grid' | 'list'
+    ): Promise<ProfileBookmarksData> =>
+      ipcRenderer.invoke(IPC.BOOKMARKS_SET_VIEW_MODE, profileId, viewMode),
+    onChanged: (
+      callback: (payload: { profileId: string; data: ProfileBookmarksData }) => void
+    ): (() => void) => {
+      const listener = (
+        _event: Electron.IpcRendererEvent,
+        payload: { profileId: string; data: ProfileBookmarksData }
+      ): void => callback(payload)
+      ipcRenderer.on(IPC.BOOKMARKS_CHANGED, listener)
+      return () => ipcRenderer.removeListener(IPC.BOOKMARKS_CHANGED, listener)
+    },
+    onQuickTrigger: (callback: () => void): (() => void) => {
+      const listener = (): void => callback()
+      ipcRenderer.on(IPC.BOOKMARKS_QUICK_TRIGGER, listener)
+      return () => ipcRenderer.removeListener(IPC.BOOKMARKS_QUICK_TRIGGER, listener)
     }
   },
   profiles: {

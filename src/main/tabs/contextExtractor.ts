@@ -1,4 +1,4 @@
-import type { PageContext } from '@shared/types'
+import { LUMINA_BOOKMARKS_URL, type PageContext } from '@shared/types'
 import type { TabManager } from './tabManager'
 import type { StorageService } from '../storage/store'
 
@@ -62,6 +62,26 @@ export async function extractTabContext(
 ): Promise<PageContext> {
   const info = tabManager.getTabInfo(tabId)
   const view = tabManager.getTabView(tabId)
+
+  if (info?.url === LUMINA_BOOKMARKS_URL) {
+    const profile = storage.getProfile(info.profileId)
+    const data = storage.getBookmarksData(info.profileId)
+    const catMap = new Map(data.categories.map((c) => [c.id, c.fullPath]))
+    const lines = data.bookmarks
+      .slice(0, 200)
+      .map(
+        (b, i) =>
+          `${i + 1}. [${b.categoryId ? catMap.get(b.categoryId) || 'Pasta' : 'Sem Categoria'}] ${b.title} — ${b.url}`
+      )
+      .join('\n')
+
+    return {
+      tabId,
+      title: `BookmarkPro (${profile.name})`,
+      url: LUMINA_BOOKMARKS_URL,
+      content: `Gerenciador de Favoritos do Perfil "${profile.name}" (${data.bookmarks.length} favoritos em ${data.categories.length} categorias):\n\n${lines || 'Nenhum favorito salvo neste perfil ainda.'}`
+    }
+  }
 
   if (!info || !view || view.webContents.isDestroyed()) {
     return {

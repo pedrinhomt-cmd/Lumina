@@ -1,12 +1,13 @@
 import { app, BrowserWindow, ipcMain, screen } from 'electron'
 import { join } from 'path'
 import { IPC } from '@shared/ipcChannels'
-import type { AppSettings, LayoutBounds, Skill } from '@shared/types'
+import type { AppSettings, LayoutBounds, ProfileBookmarksData, Skill } from '@shared/types'
 import { StorageService } from './storage/store'
 import { TabManager } from './tabs/tabManager'
 import { extractTabContext } from './tabs/contextExtractor'
 import { AIService, type SendMessagePayload } from './ai/aiService'
 import { UpdaterService } from './updater'
+import { checkBookmarkUrlStatus, normalizeBookmarkUrl } from './bookmarks/linkChecker'
 
 let mainWindow: BrowserWindow | null = null
 let storage: StorageService
@@ -83,6 +84,113 @@ function registerIpcHandlers(): void {
   // Profiles
   ipcMain.handle(IPC.PROFILE_LIST, () => storage.getProfiles())
   ipcMain.handle(IPC.PROFILE_SWITCH, (_e, profileId: string) => tabManager.switchProfile(profileId))
+
+  // Bookmarks (BookmarkPro Integrated)
+  const broadcastBookmarks = (profileId: string): ProfileBookmarksData => {
+    const data = storage.getBookmarksData(profileId)
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send(IPC.BOOKMARKS_CHANGED, { profileId, data })
+    }
+    return data
+  }
+
+  ipcMain.handle(IPC.TAB_OPEN_BOOKMARKS, (_e, profileId?: string) =>
+    tabManager.openBookmarksTab(profileId)
+  )
+  ipcMain.handle(IPC.BOOKMARKS_GET, (_e, profileId?: string) =>
+    storage.getBookmarksData(profileId)
+  )
+  ipcMain.handle(
+    IPC.BOOKMARKS_SAVE_ITEM,
+    (
+      _e,
+      profileId: string,
+      payload: {
+        id?: string
+        title: string
+        url: string
+        categoryId: string | null
+        favicon?: string
+      }
+    ) => {
+      storage.saveBookmarkItem(profileId, payload)
+      return broadcastBookmarks(profileId)
+    }
+  )
+  ipcMain.handle(IPC.BOOKMARKS_DELETE_ITEMS, (_e, profileId: string, ids: string[]) => {
+    storage.deleteBookmarkItems(profileId, ids)
+    return broadcastBookmarks(profileId)
+  })
+  ipcMain.handle(
+    IPC.BOOKMARKS_MOVE_ITEM,
+    (_e, profileId: string, bookmarkId: string, categoryId: string | null) => {
+      storage.moveBookmarkItem(profileId, bookmarkId, categoryId)
+      return broadcastBookmarks(profileId)
+    }
+  )
+  ipcMain.handle(
+    IPC.BOOKMARKS_SAVE_CATEGORY,
+    (
+      _e,
+      profileId: string,
+      payload: { id?: string; title: string; parentId?: string | null; color: string }
+    ) => {
+      const result = storage.saveBookmarkCategory(profileId, payload)
+      broadcastBookmarks(profileId)
+      return result
+    }
+  )
+  ipcMain.handle(
+    IPC.BOOKMARKS_DELETE_CATEGORY,
+    (_e, profileId: string, categoryId: string, mode: 'move' | 'delete') => {
+      storage.deleteBookmarkCategory(profileId, categoryId, mode)
+      return broadcastBookmarks(profileId)
+    }
+  )
+  ipcMain.handle(
+    IPC.BOOKMARKS_IMPORT_BATCH,
+    (
+      _e,
+      profileId: string,
+      payload: {
+        categories?: { id?: string; title: string; color?: string; parentId?: string | null }[]
+        bookmarks: {
+          title: string
+          url: string
+          categoryId?: string | null
+          categoryName?: string
+          createdAt?: number
+        }[]
+      }
+    ) => {
+      storage.importBookmarksBatch(profileId, payload)
+      return broadcastBookmarks(profileId)
+    }
+  )
+  ipcMain.handle(IPC.BOOKMARKS_CLEAR_ALL, (_e, profileId: string) => {
+    storage.clearProfileBookmarks(profileId)
+    return broadcastBookmarks(profileId)
+  })
+  ipcMain.handle(
+    IPC.BOOKMARKS_CHECK_URL,
+    async (_e, profileId: string, url: string, timeoutMs = 8000) => {
+      const status = await checkBookmarkUrlStatus(url, timeoutMs)
+      storage.setBookmarkLinkStatus(profileId, normalizeBookmarkUrl(url), status)
+      broadcastBookmarks(profileId)
+      return status
+    }
+  )
+  ipcMain.handle(IPC.BOOKMARKS_CLEAR_STATUSES, (_e, profileId: string) => {
+    storage.clearBookmarkLinkStatuses(profileId)
+    return broadcastBookmarks(profileId)
+  })
+  ipcMain.handle(
+    IPC.BOOKMARKS_SET_VIEW_MODE,
+    (_e, profileId: string, viewMode: 'grid' | 'list') => {
+      storage.setBookmarkViewMode(profileId, viewMode)
+      return broadcastBookmarks(profileId)
+    }
+  )
 
   // AI & Context
   ipcMain.handle(IPC.AI_GET_PAGE_CONTEXT, (_e, tabId: string) =>
