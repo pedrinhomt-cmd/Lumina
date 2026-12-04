@@ -47,7 +47,7 @@ export const useBrowserStore = create<BrowserState>((set) => ({
   settings: null,
   updateStatus: null,
 
-  isAiPanelOpen: true,
+  isAiPanelOpen: typeof window !== 'undefined' ? window.innerWidth >= 960 : true,
   isSettingsOpen: false,
   includeActiveTab: true,
   extraContextTabIds: [],

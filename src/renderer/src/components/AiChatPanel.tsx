@@ -32,6 +32,7 @@ export const AiChatPanel: React.FC<AiChatPanelProps> = ({ onSendPrompt }) => {
     setIncludeActiveTab,
     toggleExtraContextTab,
     clearChat,
+    toggleAiPanel,
     setSettingsOpen
   } = useBrowserStore()
 
@@ -63,7 +64,7 @@ export const AiChatPanel: React.FC<AiChatPanelProps> = ({ onSendPrompt }) => {
   }
 
   return (
-    <aside className="w-[380px] bg-lunuba-bg border-l border-lunuba-border flex flex-col shrink-0">
+    <aside className="w-full min-[680px]:w-[20rem] lg:w-[22.5rem] xl:w-[23.75rem] min-[680px]:max-w-[42vw] bg-lunuba-bg border-l border-lunuba-border flex flex-col shrink-0">
       {/* Header */}
       <div className="px-4 py-3 border-b border-lunuba-border flex items-center justify-between">
         <div className="flex items-center gap-2">
@@ -74,19 +75,28 @@ export const AiChatPanel: React.FC<AiChatPanelProps> = ({ onSendPrompt }) => {
             <h2 className="text-xs font-semibold text-lunuba-ink leading-tight">
               Lumina AI
             </h2>
-            <p className="text-[11px] text-lunuba-muted">
-              {settings?.geminiModel ?? 'gemini-2.5-flash'}
+            <p className="text-[0.7rem] text-lunuba-muted">
+              {settings?.geminiModel ?? 'gemini-3.5-flash-lite'}
             </p>
           </div>
         </div>
 
-        <button
-          onClick={clearChat}
-          className="p-1.5 rounded-lg text-lunuba-muted hover:text-lunuba-ink hover:bg-lunuba-surface transition-colors"
-          title="Limpar conversa"
-        >
-          <Trash2 className="w-3.5 h-3.5" />
-        </button>
+        <div className="flex items-center gap-1">
+          <button
+            onClick={clearChat}
+            className="p-1.5 rounded-lg text-lunuba-muted hover:text-lunuba-ink hover:bg-lunuba-surface transition-colors"
+            title="Limpar conversa"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+          </button>
+          <button
+            onClick={() => toggleAiPanel(false)}
+            className="min-[960px]:hidden p-1.5 rounded-lg text-lunuba-muted hover:text-lunuba-ink hover:bg-lunuba-surface transition-colors"
+            title="Fechar painel de IA"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
       </div>
 
       {/* API Key Banner if missing */}
@@ -94,7 +104,7 @@ export const AiChatPanel: React.FC<AiChatPanelProps> = ({ onSendPrompt }) => {
         <div className="mx-3 mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 flex items-start justify-between gap-2">
           <div className="text-xs text-amber-900">
             <p className="font-semibold">Configure sua chave do Gemini</p>
-            <p className="text-[11px] text-amber-800 mt-0.5">
+            <p className="text-[0.7rem] text-amber-800 mt-0.5">
               Adicione sua API Key do Google AI Studio para conversar com suas abas.
             </p>
           </div>
@@ -113,7 +123,7 @@ export const AiChatPanel: React.FC<AiChatPanelProps> = ({ onSendPrompt }) => {
         <div className="flex items-center justify-between gap-2">
           <button
             onClick={() => setIncludeActiveTab(!includeActiveTab)}
-            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border transition-colors max-w-[230px] ${
+            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[0.7rem] font-medium border transition-colors max-w-[14.5rem] ${
               includeActiveTab
                 ? 'bg-lunuba-goldSoft border-lunuba-gold/40 text-[#7A5B08]'
                 : 'bg-white border-lunuba-border text-lunuba-muted'
@@ -135,7 +145,7 @@ export const AiChatPanel: React.FC<AiChatPanelProps> = ({ onSendPrompt }) => {
           {otherTabs.length > 0 && (
             <button
               onClick={() => setShowTabPicker((v) => !v)}
-              className={`flex items-center gap-1 px-2 py-1 rounded-full text-[11px] border transition-colors ${
+              className={`flex items-center gap-1 px-2 py-1 rounded-full text-[0.7rem] border transition-colors ${
                 showTabPicker || extraContextTabIds.length > 0
                   ? 'bg-lunuba-ink text-white border-lunuba-ink'
                   : 'bg-white text-lunuba-muted border-lunuba-border hover:text-lunuba-ink'
@@ -151,7 +161,7 @@ export const AiChatPanel: React.FC<AiChatPanelProps> = ({ onSendPrompt }) => {
         {/* Multi-tab Picker */}
         {showTabPicker && otherTabs.length > 0 && (
           <div className="p-2 rounded-lg bg-white border border-lunuba-border flex flex-col gap-1 max-h-32 overflow-y-auto">
-            <span className="text-[10px] font-semibold uppercase text-lunuba-muted px-1">
+            <span className="text-[0.65rem] font-semibold uppercase text-lunuba-muted px-1">
               Incluir no contexto:
             </span>
             {otherTabs.map((tab) => {
@@ -198,7 +208,7 @@ export const AiChatPanel: React.FC<AiChatPanelProps> = ({ onSendPrompt }) => {
                   className="px-2.5 py-1.5 rounded-lg bg-white border border-lunuba-border hover:border-lunuba-gold text-xs text-lunuba-ink transition-all shadow-sm flex items-center gap-1.5"
                   title={skill.description}
                 >
-                  <span className="font-mono text-[11px] text-lunuba-gold font-medium">
+                  <span className="font-mono text-[0.7rem] text-lunuba-gold font-medium">
                     {skill.command}
                   </span>
                   <span>{skill.label}</span>
@@ -217,7 +227,7 @@ export const AiChatPanel: React.FC<AiChatPanelProps> = ({ onSendPrompt }) => {
                   {msg.contextTabs.map((t) => (
                     <span
                       key={t.id}
-                      className="text-[10px] px-1.5 py-0.5 rounded bg-lunuba-surface border border-lunuba-border text-lunuba-muted max-w-[160px] truncate"
+                      className="text-[0.65rem] px-1.5 py-0.5 rounded bg-lunuba-surface border border-lunuba-border text-lunuba-muted max-w-[10rem] truncate"
                     >
                       @{t.title}
                     </span>
@@ -259,7 +269,7 @@ export const AiChatPanel: React.FC<AiChatPanelProps> = ({ onSendPrompt }) => {
               key={skill.id}
               disabled={isStreaming}
               onClick={() => handleRunSkill(skill)}
-              className="px-2 py-1 rounded-md bg-lunuba-surface hover:bg-lunuba-surfaceHover text-[11px] font-mono text-lunuba-ink shrink-0 transition-colors disabled:opacity-50"
+              className="px-2 py-1 rounded-md bg-lunuba-surface hover:bg-lunuba-surfaceHover text-[0.7rem] font-mono text-lunuba-ink shrink-0 transition-colors disabled:opacity-50"
               title={skill.description}
             >
               {skill.command}

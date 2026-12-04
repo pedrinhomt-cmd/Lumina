@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain } from 'electron'
+import { app, BrowserWindow, ipcMain, screen } from 'electron'
 import { join } from 'path'
 import { IPC } from '@shared/ipcChannels'
 import type { AppSettings, LayoutBounds, Skill } from '@shared/types'
@@ -15,11 +15,15 @@ let aiService: AIService
 let updater: UpdaterService
 
 function createWindow(): void {
+  const { width: workWidth, height: workHeight } = screen.getPrimaryDisplay().workAreaSize
+  const initialWidth = Math.min(1720, Math.round(workWidth * 0.92))
+  const initialHeight = Math.min(1020, Math.round(workHeight * 0.92))
+
   mainWindow = new BrowserWindow({
-    width: 1400,
-    height: 900,
-    minWidth: 900,
-    minHeight: 620,
+    width: initialWidth,
+    height: initialHeight,
+    minWidth: Math.min(600, workWidth),
+    minHeight: Math.min(460, workHeight),
     frame: false,
     backgroundColor: '#FAF9F5',
     title: 'Lumina',
@@ -46,6 +50,9 @@ function createWindow(): void {
   }
 
   mainWindow.once('ready-to-show', () => {
+    if (workWidth <= 1366 || workHeight <= 800) {
+      mainWindow?.maximize()
+    }
     mainWindow?.show()
     mainWindow?.focus()
   })

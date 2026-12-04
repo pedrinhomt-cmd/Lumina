@@ -70,7 +70,8 @@ const DEFAULT_DATA: PersistedData = {
     geminiModel: 'gemini-3.5-flash-lite',
     blockedDomains: ['nubank.com.br', 'itau.com.br', 'bradesco.com.br', 'bb.com.br', '1password.com', 'bitwarden.com'],
     layoutMode: 'topbar',
-    activeProfileId: 'work'
+    activeProfileId: 'work',
+    uiScale: 'auto'
   },
   profiles: DEFAULT_PROFILES,
   skills: DEFAULT_SKILLS,

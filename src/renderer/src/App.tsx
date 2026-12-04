@@ -1,9 +1,24 @@
 import React, { useCallback, useEffect, useRef } from 'react'
+import type { UiScaleOption } from '@shared/types'
 import { useBrowserStore } from './store/useBrowserStore'
 import { TopChrome } from './components/TopChrome'
 import { SidebarTabs } from './components/SidebarTabs'
 import { AiChatPanel } from './components/AiChatPanel'
 import { SettingsModal } from './components/SettingsModal'
+
+function computeRootFontSizePercent(uiScale: UiScaleOption | undefined): number {
+  if (typeof uiScale === 'number') {
+    return uiScale
+  }
+
+  const screenWidth = window.screen?.width || window.innerWidth
+  const winWidth = window.innerWidth
+
+  if (winWidth < 820) return 100
+  if (screenWidth < 1100 || winWidth < 1024) return 105
+  if (screenWidth >= 1600 && winWidth >= 1150) return 125
+  return 112.5
+}
 
 export default function App(): React.ReactElement {
   const viewportRef = useRef<HTMLDivElement>(null)
@@ -85,6 +100,19 @@ export default function App(): React.ReactElement {
     })
   }, [])
 
+  // Responsive root UI scaling (+25% on large monitors, adaptive on notebooks/tablets)
+  const applyResponsiveScale = useCallback(() => {
+    const percent = computeRootFontSizePercent(settings?.uiScale)
+    document.documentElement.style.fontSize = `${percent}%`
+    requestAnimationFrame(() => syncViewportBounds())
+  }, [settings?.uiScale, syncViewportBounds])
+
+  useEffect(() => {
+    applyResponsiveScale()
+    window.addEventListener('resize', applyResponsiveScale)
+    return () => window.removeEventListener('resize', applyResponsiveScale)
+  }, [applyResponsiveScale])
+
   useEffect(() => {
     const el = viewportRef.current
     if (!el) return
@@ -98,7 +126,7 @@ export default function App(): React.ReactElement {
       observer.disconnect()
       window.removeEventListener('resize', syncViewportBounds)
     }
-  }, [syncViewportBounds, isAiPanelOpen, settings?.layoutMode])
+  }, [syncViewportBounds, isAiPanelOpen, settings?.layoutMode, settings?.uiScale])
 
   // Keyboard shortcuts
   useEffect(() => {
@@ -194,7 +222,7 @@ export default function App(): React.ReactElement {
         {/* Native Chromium WebContentsView mounts precisely over this slot */}
         <main
           ref={viewportRef}
-          className="flex-1 relative bg-white min-w-0"
+          className={`${isAiPanelOpen ? 'hidden min-[680px]:block' : 'block'} flex-1 relative bg-white min-w-0`}
           aria-label="Área de navegação"
         />
 

@@ -99,10 +99,10 @@ export const TopChrome: React.FC<TopChromeProps> = ({ onAskAiFromOmnibox }) => {
                   title={`Perfil ${p.name}`}
                 >
                   <span
-                    className="w-1.5 h-1.5 rounded-full"
+                    className="w-1.5 h-1.5 rounded-full shrink-0"
                     style={{ backgroundColor: p.color }}
                   />
-                  {p.name}
+                  <span className="hidden sm:inline">{p.name}</span>
                 </button>
               )
             })}
@@ -118,7 +118,7 @@ export const TopChrome: React.FC<TopChromeProps> = ({ onAskAiFromOmnibox }) => {
                 <div
                   key={tab.id}
                   onClick={() => window.lunuba.tabs.select(tab.id)}
-                  className={`group flex items-center gap-2 h-7 px-2.5 rounded-lg cursor-pointer max-w-[200px] min-w-[110px] transition-all text-xs border ${
+                  className={`group flex items-center gap-2 h-7 px-2.5 rounded-lg cursor-pointer max-w-[12.5rem] min-w-[5rem] sm:min-w-[6.875rem] transition-all text-xs border ${
                     isActive
                       ? 'bg-white border-lunuba-border text-lunuba-ink font-medium shadow-sm'
                       : 'bg-transparent border-transparent text-lunuba-muted hover:bg-lunuba-surface'
@@ -137,7 +137,7 @@ export const TopChrome: React.FC<TopChromeProps> = ({ onAskAiFromOmnibox }) => {
                       e.stopPropagation()
                       window.lunuba.tabs.close(tab.id)
                     }}
-                    className="opacity-0 group-hover:opacity-100 p-0.5 rounded hover:bg-lunuba-surfaceHover text-lunuba-muted hover:text-lunuba-ink transition-opacity"
+                    className={`${isActive ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'} p-0.5 rounded hover:bg-lunuba-surfaceHover text-lunuba-muted hover:text-lunuba-ink transition-opacity`}
                     title="Fechar aba"
                   >
                     <X className="w-3 h-3" />
@@ -252,7 +252,7 @@ export const TopChrome: React.FC<TopChromeProps> = ({ onAskAiFromOmnibox }) => {
               className="flex-1 bg-transparent text-xs text-lunuba-ink placeholder:text-lunuba-muted/70 outline-none select-text"
             />
             {address.trim().startsWith('?') && (
-              <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-lunuba-goldSoft text-[#9A740E]">
+              <span className="hidden sm:inline-block text-[0.65rem] font-medium px-1.5 py-0.5 rounded bg-lunuba-goldSoft text-[#9A740E] shrink-0">
                 Perguntar ao Gemini
               </span>
             )}
@@ -264,18 +264,19 @@ export const TopChrome: React.FC<TopChromeProps> = ({ onAskAiFromOmnibox }) => {
           {updateStatus?.state === 'downloading' && (
             <button
               onClick={() => setSettingsOpen(true)}
-              className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-lunuba-goldSoft text-[#9A740E] border border-lunuba-gold/30 transition-colors"
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[0.7rem] font-medium bg-lunuba-goldSoft text-[#9A740E] border border-lunuba-gold/30 transition-colors"
               title="Baixando nova versão em segundo plano"
             >
               <Loader2 className="w-3 h-3 animate-spin" />
-              <span>Baixando {updateStatus.percent ?? 0}%</span>
+              <span className="hidden md:inline">Baixando</span>
+              <span>{updateStatus.percent ?? 0}%</span>
             </button>
           )}
 
           {updateStatus?.state === 'downloaded' && (
             <button
               onClick={() => void window.lunuba.updates.install()}
-              className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition-colors"
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[0.7rem] font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition-colors"
               title="Clique para reiniciar o Lumina e aplicar a atualização"
             >
               <ArrowDownToLine className="w-3 h-3" />

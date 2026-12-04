@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
-import { ArrowDownToLine, Check, KeyRound, Loader2, RefreshCw, ShieldAlert, X } from 'lucide-react'
+import { ArrowDownToLine, Check, KeyRound, Loader2, Monitor, RefreshCw, ShieldAlert, X } from 'lucide-react'
+import type { UiScaleOption } from '@shared/types'
 import { useBrowserStore } from '../store/useBrowserStore'
 
 const GEMINI_MODELS = [
@@ -8,13 +9,30 @@ const GEMINI_MODELS = [
   { id: 'gemini-pro-latest', label: 'Gemini Pro (Análise Profunda)' }
 ]
 
+const UI_SCALE_OPTIONS: { value: UiScaleOption; label: string }[] = [
+  { value: 'auto', label: 'Automático — Responsivo (+25% em monitores grandes)' },
+  { value: 100, label: 'Compacto (100% — telas menores / tablets)' },
+  { value: 115, label: 'Confortável (+15% — notebooks)' },
+  { value: 125, label: 'Grande (+25% — monitores Full HD / grandes)' },
+  { value: 135, label: 'Extra Grande (+35% — monitores 2K / 4K)' }
+]
+
 export const SettingsModal: React.FC = () => {
   const { settings, updateStatus, setSettings, setUpdateStatus, setSettingsOpen } = useBrowserStore()
 
   const [apiKey, setApiKey] = useState('')
   const [model, setModel] = useState(settings?.geminiModel ?? 'gemini-3.5-flash-lite')
+  const [uiScale, setUiScale] = useState<UiScaleOption>(settings?.uiScale ?? 'auto')
   const [blockedText, setBlockedText] = useState((settings?.blockedDomains ?? []).join('\n'))
   const [savedFeedback, setSavedFeedback] = useState(false)
+
+  const handleScaleChange = async (rawValue: string): Promise<void> => {
+    const nextScale: UiScaleOption =
+      rawValue === 'auto' ? 'auto' : (Number(rawValue) as UiScaleOption)
+    setUiScale(nextScale)
+    const updated = await window.lunuba.settings.update({ uiScale: nextScale })
+    setSettings(updated)
+  }
 
   const handleSave = async (e: React.FormEvent): Promise<void> => {
     e.preventDefault()
@@ -30,6 +48,7 @@ export const SettingsModal: React.FC = () => {
 
     const updated = await window.lunuba.settings.update({
       geminiModel: model,
+      uiScale,
       blockedDomains
     })
 
@@ -43,15 +62,15 @@ export const SettingsModal: React.FC = () => {
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/30 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="w-full max-w-lg bg-lunuba-bg border border-lunuba-border rounded-2xl shadow-2xl overflow-hidden">
-        <div className="px-5 py-4 border-b border-lunuba-border flex items-center justify-between">
+    <div className="fixed inset-0 z-50 bg-black/30 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+      <div className="w-full max-w-lg max-h-[92vh] flex flex-col bg-lunuba-bg border border-lunuba-border rounded-2xl shadow-2xl overflow-hidden">
+        <div className="px-5 py-3.5 border-b border-lunuba-border flex items-center justify-between shrink-0">
           <div>
             <h2 className="font-serif text-base font-semibold text-lunuba-ink">
               Configurações do Lumina
             </h2>
             <p className="text-xs text-lunuba-muted">
-              Integração com Gemini e regras de privacidade
+              Aparência, integração com Gemini e privacidade
             </p>
           </div>
           <button
@@ -62,7 +81,29 @@ export const SettingsModal: React.FC = () => {
           </button>
         </div>
 
-        <form onSubmit={handleSave} className="p-5 flex flex-col gap-4 select-text">
+        <form onSubmit={handleSave} className="p-5 flex flex-col gap-4 select-text overflow-y-auto">
+          {/* UI Scale / Responsiveness */}
+          <div>
+            <label className="flex items-center gap-1.5 text-xs font-semibold text-lunuba-ink mb-1.5">
+              <Monitor className="w-3.5 h-3.5 text-lunuba-gold" />
+              Tamanho dos elementos (Escala da interface)
+            </label>
+            <select
+              value={String(uiScale)}
+              onChange={(e) => void handleScaleChange(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl bg-white border border-lunuba-border focus:border-lunuba-gold outline-none text-xs"
+            >
+              {UI_SCALE_OPTIONS.map((opt) => (
+                <option key={String(opt.value)} value={String(opt.value)}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+            <p className="text-[0.7rem] text-lunuba-muted mt-1">
+              No modo Automático, monitores grandes usam +25%, notebooks +12% e tablets escala compacta.
+            </p>
+          </div>
+
           {/* API Key */}
           <div>
             <label className="flex items-center gap-1.5 text-xs font-semibold text-lunuba-ink mb-1.5">
@@ -80,7 +121,7 @@ export const SettingsModal: React.FC = () => {
               }
               className="w-full px-3 py-2 rounded-xl bg-white border border-lunuba-border focus:border-lunuba-gold outline-none text-xs"
             />
-            <p className="text-[11px] text-lunuba-muted mt-1">
+            <p className="text-[0.7rem] text-lunuba-muted mt-1">
               Armazenada localmente com criptografia nativa do Windows (DPAPI).
             </p>
           </div>
@@ -110,7 +151,7 @@ export const SettingsModal: React.FC = () => {
               Domínios bloqueados para leitura da IA (um por linha)
             </label>
             <textarea
-              rows={4}
+              rows={3}
               value={blockedText}
               onChange={(e) => setBlockedText(e.target.value)}
               className="w-full px-3 py-2 rounded-xl bg-white border border-lunuba-border focus:border-lunuba-gold outline-none text-xs font-mono"
@@ -118,19 +159,19 @@ export const SettingsModal: React.FC = () => {
           </div>
 
           {/* App Updates */}
-          <div className="p-3 rounded-xl bg-white border border-lunuba-border flex items-center justify-between gap-3">
-            <div className="min-w-0">
+          <div className="p-3 rounded-xl bg-white border border-lunuba-border flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
                 <span className="text-xs font-semibold text-lunuba-ink">
                   Lumina v{updateStatus?.currentVersion ?? '0.1.0'}
                 </span>
                 {updateStatus?.state === 'up-to-date' && (
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-medium">
+                  <span className="text-[0.65rem] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-medium">
                     Atualizado
                   </span>
                 )}
               </div>
-              <p className="text-[11px] text-lunuba-muted truncate mt-0.5">
+              <p className="text-[0.7rem] text-lunuba-muted truncate mt-0.5">
                 {updateStatus?.state === 'checking' && 'Procurando novas versões no GitHub...'}
                 {updateStatus?.state === 'downloading' &&
                   `Baixando v${updateStatus.version ?? ''} (${updateStatus.percent ?? 0}%)...`}
@@ -175,7 +216,7 @@ export const SettingsModal: React.FC = () => {
             )}
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-lunuba-border">
+          <div className="flex items-center justify-end gap-2 pt-2 border-t border-lunuba-border shrink-0">
             <button
               type="button"
               onClick={() => setSettingsOpen(false)}

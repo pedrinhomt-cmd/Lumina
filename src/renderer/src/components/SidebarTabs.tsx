@@ -6,9 +6,9 @@ export const SidebarTabs: React.FC = () => {
   const { tabs, activeTabId } = useBrowserStore()
 
   return (
-    <aside className="w-56 bg-lunuba-surface/70 border-r border-lunuba-border flex flex-col shrink-0">
+    <aside className="w-44 md:w-52 lg:w-56 bg-lunuba-surface/70 border-r border-lunuba-border flex flex-col shrink-0">
       <div className="p-2.5 flex items-center justify-between border-b border-lunuba-border/60">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-lunuba-muted">
+        <span className="text-[0.7rem] font-semibold uppercase tracking-wider text-lunuba-muted">
           Abas Abertas
         </span>
         <button
@@ -46,7 +46,7 @@ export const SidebarTabs: React.FC = () => {
                   e.stopPropagation()
                   window.lunuba.tabs.close(tab.id)
                 }}
-                className="opacity-0 group-hover:opacity-100 p-0.5 rounded hover:bg-lunuba-surface text-lunuba-muted hover:text-lunuba-ink"
+                className={`${isActive ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'} p-0.5 rounded hover:bg-lunuba-surface text-lunuba-muted hover:text-lunuba-ink`}
               >
                 <X className="w-3 h-3" />
               </button>

@@ -42,12 +42,15 @@ export interface PageContext {
   blockReason?: string
 }
 
+export type UiScaleOption = 'auto' | 100 | 115 | 125 | 135
+
 export interface AppSettings {
   geminiModel: string
   hasApiKey: boolean
   blockedDomains: string[]
   layoutMode: 'topbar' | 'sidebar'
   activeProfileId: string
+  uiScale: UiScaleOption
 }
 
 export interface LayoutBounds {
