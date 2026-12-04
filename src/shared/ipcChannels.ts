@@ -1,0 +1,42 @@
+export const IPC = {
+  // Tabs
+  TAB_CREATE: 'tab:create',
+  TAB_CLOSE: 'tab:close',
+  TAB_SELECT: 'tab:select',
+  TAB_NAVIGATE: 'tab:navigate',
+  TAB_GO_BACK: 'tab:go-back',
+  TAB_GO_FORWARD: 'tab:go-forward',
+  TAB_RELOAD: 'tab:reload',
+  TAB_LIST: 'tab:list',
+  TAB_UPDATE_BOUNDS: 'tab:update-bounds',
+  TAB_SET_VISIBILITY: 'tab:set-visibility',
+  TAB_STATE_CHANGED: 'tab:state-changed',
+
+  // Profiles
+  PROFILE_LIST: 'profile:list',
+  PROFILE_SWITCH: 'profile:switch',
+
+  // AI & Context
+  AI_SEND_MESSAGE: 'ai:send-message',
+  AI_STREAM_EVENT: 'ai:stream-event',
+  AI_GET_PAGE_CONTEXT: 'ai:get-page-context',
+
+  // Settings & Skills
+  SETTINGS_GET: 'settings:get',
+  SETTINGS_SAVE_API_KEY: 'settings:save-api-key',
+  SETTINGS_UPDATE: 'settings:update',
+  SKILLS_LIST: 'skills:list',
+  SKILLS_SAVE: 'skills:save',
+  SKILLS_DELETE: 'skills:delete',
+
+  // Auto-update (GitHub Releases)
+  UPDATE_STATUS: 'update:status',
+  UPDATE_GET_STATUS: 'update:get-status',
+  UPDATE_CHECK: 'update:check',
+  UPDATE_INSTALL: 'update:install',
+
+  // Window controls (frameless / custom Windows titlebar)
+  WINDOW_MINIMIZE: 'window:minimize',
+  WINDOW_MAXIMIZE: 'window:maximize',
+  WINDOW_CLOSE: 'window:close'
+} as const

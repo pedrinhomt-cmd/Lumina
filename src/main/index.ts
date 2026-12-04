@@ -1,0 +1,125 @@
+import { app, BrowserWindow, ipcMain } from 'electron'
+import { join } from 'path'
+import { IPC } from '@shared/ipcChannels'
+import type { AppSettings, LayoutBounds, Skill } from '@shared/types'
+import { StorageService } from './storage/store'
+import { TabManager } from './tabs/tabManager'
+import { extractTabContext } from './tabs/contextExtractor'
+import { AIService, type SendMessagePayload } from './ai/aiService'
+import { UpdaterService } from './updater'
+
+let mainWindow: BrowserWindow | null = null
+let storage: StorageService
+let tabManager: TabManager
+let aiService: AIService
+let updater: UpdaterService
+
+function createWindow(): void {
+  mainWindow = new BrowserWindow({
+    width: 1400,
+    height: 900,
+    minWidth: 900,
+    minHeight: 620,
+    frame: false,
+    backgroundColor: '#FAF9F5',
+    title: 'Lumina',
+    webPreferences: {
+      preload: join(__dirname, '../preload/index.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: false
+    }
+  })
+
+  storage = new StorageService()
+  tabManager = new TabManager(mainWindow, storage)
+  aiService = new AIService(mainWindow, storage, tabManager)
+  updater = new UpdaterService(mainWindow)
+
+  registerIpcHandlers()
+  updater.start()
+
+  if (process.env['ELECTRON_RENDERER_URL']) {
+    mainWindow.loadURL(process.env['ELECTRON_RENDERER_URL'])
+  } else {
+    mainWindow.loadFile(join(__dirname, '../renderer/index.html'))
+  }
+
+  mainWindow.once('ready-to-show', () => {
+    mainWindow?.show()
+    mainWindow?.focus()
+  })
+
+  mainWindow.webContents.once('did-finish-load', () => {
+    tabManager.createTab('https://www.google.com')
+  })
+
+  mainWindow.on('closed', () => {
+    updater?.dispose()
+    mainWindow = null
+  })
+}
+
+function registerIpcHandlers(): void {
+  // Tabs
+  ipcMain.handle(IPC.TAB_CREATE, (_e, url?: string) => tabManager.createTab(url))
+  ipcMain.handle(IPC.TAB_CLOSE, (_e, tabId: string) => tabManager.closeTab(tabId))
+  ipcMain.handle(IPC.TAB_SELECT, (_e, tabId: string) => tabManager.selectTab(tabId))
+  ipcMain.handle(IPC.TAB_NAVIGATE, (_e, tabId: string, url: string) => tabManager.navigate(tabId, url))
+  ipcMain.handle(IPC.TAB_GO_BACK, (_e, tabId: string) => tabManager.goBack(tabId))
+  ipcMain.handle(IPC.TAB_GO_FORWARD, (_e, tabId: string) => tabManager.goForward(tabId))
+  ipcMain.handle(IPC.TAB_RELOAD, (_e, tabId: string) => tabManager.reload(tabId))
+  ipcMain.handle(IPC.TAB_LIST, () => tabManager.getState())
+  ipcMain.handle(IPC.TAB_UPDATE_BOUNDS, (_e, bounds: LayoutBounds) => tabManager.updateBounds(bounds))
+  ipcMain.handle(IPC.TAB_SET_VISIBILITY, (_e, visible: boolean) => tabManager.setViewsVisible(visible))
+
+  // Profiles
+  ipcMain.handle(IPC.PROFILE_LIST, () => storage.getProfiles())
+  ipcMain.handle(IPC.PROFILE_SWITCH, (_e, profileId: string) => tabManager.switchProfile(profileId))
+
+  // AI & Context
+  ipcMain.handle(IPC.AI_GET_PAGE_CONTEXT, (_e, tabId: string) =>
+    extractTabContext(tabId, tabManager, storage)
+  )
+  ipcMain.handle(IPC.AI_SEND_MESSAGE, (_e, payload: SendMessagePayload) =>
+    aiService.sendMessage(payload)
+  )
+
+  // Settings & Skills
+  ipcMain.handle(IPC.SETTINGS_GET, () => storage.getSettings())
+  ipcMain.handle(IPC.SETTINGS_SAVE_API_KEY, (_e, apiKey: string) => storage.saveGeminiApiKey(apiKey))
+  ipcMain.handle(IPC.SETTINGS_UPDATE, (_e, partial: Partial<Omit<AppSettings, 'hasApiKey'>>) =>
+    storage.updateSettings(partial)
+  )
+  ipcMain.handle(IPC.SKILLS_LIST, () => storage.getSkills())
+  ipcMain.handle(IPC.SKILLS_SAVE, (_e, skill: Skill) => storage.saveSkill(skill))
+  ipcMain.handle(IPC.SKILLS_DELETE, (_e, skillId: string) => storage.deleteSkill(skillId))
+
+  // Auto-update
+  ipcMain.handle(IPC.UPDATE_GET_STATUS, () => updater.getStatus())
+  ipcMain.handle(IPC.UPDATE_CHECK, () => updater.check())
+  ipcMain.handle(IPC.UPDATE_INSTALL, () => updater.install())
+
+  // Window Controls
+  ipcMain.handle(IPC.WINDOW_MINIMIZE, () => mainWindow?.minimize())
+  ipcMain.handle(IPC.WINDOW_MAXIMIZE, () => {
+    if (!mainWindow) return
+    if (mainWindow.isMaximized()) mainWindow.unmaximize()
+    else mainWindow.maximize()
+  })
+  ipcMain.handle(IPC.WINDOW_CLOSE, () => mainWindow?.close())
+}
+
+app.whenReady().then(() => {
+  createWindow()
+
+  app.on('activate', () => {
+    if (BrowserWindow.getAllWindows().length === 0) createWindow()
+  })
+})
+
+app.on('window-all-closed', () => {
+  if (process.platform !== 'darwin') {
+    app.quit()
+  }
+})

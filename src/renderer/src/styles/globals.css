@@ -1,0 +1,98 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: #faf9f5;
+    color: #1c1b18;
+    font-family: Inter, 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+}
+
+.drag-region {
+  -webkit-app-region: drag;
+}
+
+.no-drag {
+  -webkit-app-region: no-drag;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d8d4c8;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #bfb9a8;
+}
+
+/* Markdown prose inside AI panel */
+.ai-prose p {
+  margin-bottom: 0.5rem;
+}
+.ai-prose p:last-child {
+  margin-bottom: 0;
+}
+.ai-prose ul,
+.ai-prose ol {
+  margin-left: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+.ai-prose ul {
+  list-style-type: disc;
+}
+.ai-prose ol {
+  list-style-type: decimal;
+}
+.ai-prose code {
+  background: #ece9df;
+  padding: 0.1rem 0.35rem;
+  border-radius: 0.25rem;
+  font-size: 0.82em;
+}
+.ai-prose pre {
+  background: #1c1b18;
+  color: #faf9f5;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  overflow-x: auto;
+  margin-bottom: 0.5rem;
+}
+.ai-prose pre code {
+  background: transparent;
+  padding: 0;
+  color: inherit;
+}
+.ai-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+  margin-bottom: 0.5rem;
+}
+.ai-prose th,
+.ai-prose td {
+  border: 1px solid #e4e1d8;
+  padding: 0.35rem 0.5rem;
+  text-align: left;
+}
+.ai-prose th {
+  background: #f2f0e9;
+  font-weight: 600;
+}

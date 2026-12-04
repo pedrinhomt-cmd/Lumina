@@ -1,0 +1,23 @@
+appId: com.lumina.browser
+productName: Lumina
+directories:
+  output: release
+files:
+  - out/**/*
+  - package.json
+publish:
+  provider: github
+  owner: pedrinhomt-cmd
+  repo: Lumina
+  releaseType: release
+win:
+  target:
+    - nsis
+  signAndEditExecutable: false
+nsis:
+  oneClick: true
+  perMachine: false
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Lumina
+  artifactName: Lumina-Setup-${version}.${ext}
