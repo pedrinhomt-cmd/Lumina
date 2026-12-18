@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-18T03:47:03.377Z",
-  "latestVersion": "v0.1.11",
+  "generatedAt": "2026-12-18T03:51:39.265Z",
+  "latestVersion": "v0.1.12",
   "tools": [
     "Geral",
     "IA / Painel Lateral",
@@ -22,15 +22,25 @@
       "date": "2026-12-18",
       "dateLabel": "18 de dezembro de 2026",
       "categories": [
+        "melhoria",
         "novo"
       ],
       "tools": [
+        "Geral",
         "IA / Painel Lateral",
         "Lumina Mascot"
       ],
       "versions": [],
-      "count": 1,
+      "count": 2,
       "items": [
+        {
+          "hash": "9293e48",
+          "category": "melhoria",
+          "tools": [
+            "Geral"
+          ],
+          "title": "use native HTMLInputElement value setter for React controlled inputs"
+        },
         {
           "hash": "60d971f",
           "category": "novo",
