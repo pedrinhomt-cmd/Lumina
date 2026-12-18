@@ -151,13 +151,14 @@
     }
 
     .header-row {
-      display: flex;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
       align-items: center;
-      justify-content: space-between;
       gap: 16px;
     }
 
     .header-brand-pill {
+      justify-self: start;
       pointer-events: auto;
       display: inline-flex;
       align-items: center;
@@ -553,6 +554,11 @@
       padding: 0 24px;
     }
 
+    [data-fx="trilho"] {
+      padding-left: max(24px, calc((100vw - 1180px) / 2 + 24px));
+      padding-right: 48px;
+    }
+
     .track-card {
       flex: 0 0 360px;
       background: var(--surface-card);
@@ -880,6 +886,7 @@
     }
 
     @media (max-width: 900px) {
+      .header-row { display: flex; justify-content: space-between; }
       .header-center-pill { display: none; }
       .hero-grid, .browser-split { grid-template-columns: 1fr; }
       .bento-span-6, .bento-span-4, .bento-span-8 { grid-column: span 12; }
@@ -912,7 +919,7 @@
         <a href="#atualizacoes">Atualizações</a>
       </nav>
 
-      <div style="display:flex;align-items:center;gap:8px;pointer-events:auto;">
+      <div style="display:flex;align-items:center;gap:8px;pointer-events:auto;justify-self:end;">
         <button id="theme-toggle-btn" type="button" class="header-cta-pill" style="padding:9px 12px;" aria-label="Alternar tema claro ou escuro" title="Alternar tema">
           <span id="theme-icon-sun" class="hidden">☀</span>
           <span id="theme-icon-moon">☾</span>
