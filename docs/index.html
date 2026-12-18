@@ -53,7 +53,8 @@
       color: var(--ink);
     }
 
-    [data-theme="dark"] .dia-arch-dome {
+    [data-theme="dark"] .dia-arch-dome,
+    [data-theme="dark"] .floating-horizon-dock {
       background: linear-gradient(180deg, #171614 0%, #0E0E0D 100%);
       border-top-color: rgba(250, 249, 245, 0.1);
       box-shadow: 0 -24px 70px -28px rgba(0, 0, 0, 0.65);
@@ -304,8 +305,34 @@
 
     /* Hero */
     .hero-section {
-      padding: 148px 0 88px;
+      padding: 132px 0 170px;
       position: relative;
+    }
+
+    /* Floating curved horizon dock on first fold (Dia Browser signature) */
+    .floating-horizon-dock {
+      position: fixed;
+      left: -6vw;
+      right: -6vw;
+      bottom: 0;
+      z-index: 35;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F7F5EE 100%);
+      border-top: 1px solid rgba(23, 22, 20, 0.06);
+      border-top-left-radius: 50% 84px;
+      border-top-right-radius: 50% 84px;
+      box-shadow: 0 -22px 64px -26px rgba(23, 22, 20, 0.16);
+      padding: 26px 6vw 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    }
+
+    .floating-horizon-dock.is-hidden {
+      transform: translateY(110%);
+      opacity: 0;
+      pointer-events: none;
     }
 
     .hero-ambient {
@@ -1304,6 +1331,17 @@
     </section>
   </main>
 
+  <!-- RODAPÉ FLUTUANTE DA PRIMEIRA DOBRA (estilo Dia Browser) -->
+  <div id="floating-horizon-dock" class="floating-horizon-dock">
+    <button type="button" onclick="downloadLatestWindows()" class="btn-dark-pill" style="padding:13px 28px;font-size:14px;">
+      <span>Baixar Lumina gratuitamente</span>
+      <span>↓</span>
+    </button>
+    <span id="dock-version-badge" style="font-size:12px;color:var(--ink-muted);">
+      Disponível para Windows 10 e 11
+    </span>
+  </div>
+
   <!-- BOTÃO FLUTUANTE DE SUGESTÃO -->
   <button id="open-feedback-btn" type="button" class="floating-feedback-btn" aria-label="Sugerir melhoria ou nova ferramenta">
     <span>Sugerir melhoria</span>
@@ -1408,13 +1446,17 @@
       applySiteTheme(isDark ? 'light' : 'dark');
     });
 
-    // Top Scroll Progress Bar
+    // Top Scroll Progress Bar + First-Fold Floating Horizon Dock
     const scrollProgressEl = document.getElementById('scroll-progress');
+    const floatingHorizonDock = document.getElementById('floating-horizon-dock');
     window.addEventListener('scroll', () => {
       const h = document.documentElement;
       const max = h.scrollHeight - h.clientHeight;
       const pct = max > 0 ? (h.scrollTop / max) * 100 : 0;
       if (scrollProgressEl) scrollProgressEl.style.width = `${pct.toFixed(1)}%`;
+      if (floatingHorizonDock) {
+        floatingHorizonDock.classList.toggle('is-hidden', window.scrollY > 220);
+      }
     }, { passive: true });
 
     // Movimento-assinatura: Navegação Dupla sincronizada ao --progresso do pico + simulação livre
