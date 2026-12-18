@@ -51,7 +51,7 @@ export async function inspectInteractiveElements(
         if (rect.width <= 0 || rect.height <= 0) return;
         const tag = el.tagName.toLowerCase();
         const type = el.getAttribute('type') || undefined;
-        if (type === 'password' || type === 'hidden') return;
+        if (type === 'hidden') return;
         const id = el.id || undefined;
         const name = el.getAttribute('name') || undefined;
         const placeholder = el.getAttribute('placeholder') || undefined;

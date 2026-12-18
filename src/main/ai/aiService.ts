@@ -1,4 +1,4 @@
-import { GoogleGenAI, Type, type Content, type FunctionDeclaration } from '@google/genai'
+import { GoogleGenAI, Type, type Content, type FunctionDeclaration, type Part } from '@google/genai'
 import type { BrowserWindow } from 'electron'
 import type { ChatMessage, PageContext, StreamEvent } from '@shared/types'
 import { IPC } from '@shared/ipcChannels'
@@ -226,16 +226,37 @@ export class AIService {
         const ai = new GoogleGenAI({ apiKey })
 
         for (let round = 0; round < 8; round++) {
-          const responseStream = await ai.models.generateContentStream({
-            model: modelName,
-            contents,
-            config: {
-              systemInstruction: SYSTEM_INSTRUCTION,
-              tools: [{ functionDeclarations: BROWSER_TOOLS }]
+          const callStream = async (targetModel: string) =>
+            ai.models.generateContentStream({
+              model: targetModel,
+              contents,
+              config: {
+                systemInstruction: SYSTEM_INSTRUCTION,
+                tools: [{ functionDeclarations: BROWSER_TOOLS }]
+              }
+            })
+
+          let responseStream
+          try {
+            responseStream = await callStream(modelName)
+          } catch (firstErr) {
+            const msg = firstErr instanceof Error ? firstErr.message : String(firstErr)
+            if (msg.includes('503') || msg.includes('UNAVAILABLE') || msg.includes('high demand')) {
+              await new Promise((r) => setTimeout(r, 1200))
+              const fallbackModel =
+                modelName === 'gemini-3.5-flash-lite' ? 'gemini-2.5-flash' : 'gemini-3.5-flash-lite'
+              try {
+                responseStream = await callStream(modelName)
+              } catch {
+                responseStream = await callStream(fallbackModel)
+              }
+            } else {
+              throw firstErr
             }
-          })
+          }
 
           const pendingCalls: Array<{ name: string; args: Record<string, unknown> }> = []
+          const modelParts: Part[] = []
 
           for await (const chunk of responseStream) {
             const text = chunk.text
@@ -246,6 +267,16 @@ export class AIService {
                 text
               })
             }
+
+            const candidateParts = chunk.candidates?.[0]?.content?.parts
+            if (Array.isArray(candidateParts)) {
+              for (const p of candidateParts) {
+                if (p.functionCall || (p as Record<string, unknown>).thoughtSignature || p.thought) {
+                  modelParts.push(p)
+                }
+              }
+            }
+
             if (Array.isArray(chunk.functionCalls)) {
               for (const fc of chunk.functionCalls) {
                 if (fc.name) {
@@ -262,9 +293,12 @@ export class AIService {
 
           contents.push({
             role: 'model',
-            parts: pendingCalls.map((fc) => ({
-              functionCall: { name: fc.name, args: fc.args }
-            }))
+            parts:
+              modelParts.length > 0
+                ? modelParts
+                : pendingCalls.map((fc) => ({
+                    functionCall: { name: fc.name, args: fc.args }
+                  }))
           })
 
           const responseParts = []
