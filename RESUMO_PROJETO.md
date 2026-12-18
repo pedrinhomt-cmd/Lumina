@@ -6,6 +6,8 @@
     - .gitignore
     - Abrir-Lumina.bat
     - Abrir-Lunuba.bat
+    - BRIEF.md
+    - construcoes.md
     - electron-builder.yml
     - electron.vite.config.ts
     - package-lock.json
@@ -24,6 +26,8 @@
     - docs/
         - changelog.json
         - index.html
+        - sites-incriveis.css
+        - sites-incriveis.js
     - node_modules/
     - out/
     - release/

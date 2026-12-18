@@ -1,428 +1,897 @@
 <!DOCTYPE html>
-<html lang="pt-BR" class="scroll-smooth">
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lumina — Navegador para a Era da IA</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <title>Lumina — Navegador para Pessoas, IA e Agentes</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            display: ['"Plus Jakarta Sans"', 'sans-serif'],
-          },
-          colors: {
-            lumina: {
-              navy: '#1B1E3F',
-              slate: '#5B6582',
-              cyan: '#00E5D1',
-              blue: '#3B82F6',
-              purple: '#7C3AED',
-              bg: '#F8FAFC',
-            }
-          }
-        }
-      }
-    };
-  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="sites-incriveis.css" />
+  <script src="sites-incriveis.js" defer></script>
 
   <style>
     :root {
-      --lumina-gradient: linear-gradient(135deg, #00E5D1 0%, #3B82F6 50%, #7C3AED 100%);
-      --lumina-gradient-soft: linear-gradient(135deg, rgba(0, 229, 209, 0.12) 0%, rgba(59, 130, 246, 0.12) 50%, rgba(124, 58, 237, 0.12) 100%);
-      --bg-primary: #FFFFFF;
-      --bg-secondary: #F8FAFC;
-      --bg-card: #FFFFFF;
-      --bg-header: rgba(255, 255, 255, 0.85);
-      --text-primary: #1B1E3F;
-      --text-secondary: #5B6582;
-      --border-subtle: #E2E8F0;
+      --bg: #FAF9F5;
+      --surface: #F2EFE7;
+      --surface-card: #FFFFFF;
+      --ink: #1C1B18;
+      --ink-muted: #6E6B62;
+      --border: #E4E1D8;
+      --accent: #D8A71C;
+      --accent-ink: #8A6608;
+      --accent-soft: #FBF4DF;
     }
 
-    [data-theme="dark"] {
-      --bg-primary: #0B0F19;
-      --bg-secondary: #111827;
-      --bg-card: #111827;
-      --bg-header: rgba(11, 15, 25, 0.85);
-      --text-primary: #F8FAFC;
-      --text-secondary: #94A3B8;
-      --border-subtle: rgba(148, 163, 184, 0.18);
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
     }
 
     body {
-      font-family: 'Inter', sans-serif;
-      color: var(--text-primary);
-      background-color: var(--bg-primary);
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--ink);
+      background-color: var(--bg);
+      -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
-      transition: background-color 0.35s ease, color 0.35s ease;
-    }
-
-    /* Dark Mode Overrides */
-    [data-theme="dark"] header {
-      background-color: var(--bg-header) !important;
-      border-color: var(--border-subtle) !important;
-    }
-    [data-theme="dark"] #mobile-menu {
-      background-color: var(--bg-secondary) !important;
-      border-color: var(--border-subtle) !important;
-    }
-    [data-theme="dark"] .bg-white {
-      background-color: var(--bg-card) !important;
-    }
-    [data-theme="dark"] .bg-lumina-bg,
-    [data-theme="dark"] .bg-lumina-bg\/90 {
-      background-color: var(--bg-secondary) !important;
-    }
-    [data-theme="dark"] .bg-slate-50 {
-      background-color: #1E293B !important;
-    }
-    [data-theme="dark"] .text-lumina-navy {
-      color: var(--text-primary) !important;
-    }
-    [data-theme="dark"] .text-lumina-slate {
-      color: var(--text-secondary) !important;
-    }
-    [data-theme="dark"] .border-slate-100,
-    [data-theme="dark"] .border-slate-200,
-    [data-theme="dark"] .border-slate-200\/60,
-    [data-theme="dark"] .border-slate-200\/70,
-    [data-theme="dark"] .border-slate-200\/80,
-    [data-theme="dark"] .border-slate-200\/90 {
-      border-color: var(--border-subtle) !important;
-    }
-    [data-theme="dark"] .border-lumina-gradient {
-      background: #111827;
-      box-shadow: 0 0 36px -12px rgba(0, 229, 209, 0.28), 0 0 42px -16px rgba(124, 58, 237, 0.35);
-    }
-    [data-theme="dark"] .hero-glow {
-      background: radial-gradient(circle at 20% 20%, rgba(0, 229, 209, 0.16), transparent 45%),
-                  radial-gradient(circle at 80% 30%, rgba(59, 130, 246, 0.16), transparent 45%),
-                  radial-gradient(circle at 50% 80%, rgba(124, 58, 237, 0.18), transparent 50%);
-    }
-    [data-theme="dark"] input,
-    [data-theme="dark"] select,
-    [data-theme="dark"] textarea {
-      background-color: #0B0F19 !important;
-      color: #F8FAFC !important;
-      border-color: rgba(148, 163, 184, 0.25) !important;
-    }
-    [data-theme="dark"] .hover\:bg-slate-100:hover,
-    [data-theme="dark"] .hover\:bg-slate-50:hover {
-      background-color: #1E293B !important;
     }
 
     h1, h2, h3, h4, .font-display {
-      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      letter-spacing: -0.025em;
+      margin: 0;
     }
 
-    .bg-lumina-gradient {
-      background: var(--lumina-gradient);
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
     }
 
-    .text-lumina-gradient {
-      background: var(--lumina-gradient);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
     }
 
-    .border-lumina-gradient {
-      position: relative;
-      background: var(--bg-card);
-      border-radius: 1.5rem;
-    }
-    .border-lumina-gradient::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: 1.5rem;
-      padding: 1.5px;
-      background: var(--lumina-gradient);
-      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-      -webkit-mask-composite: xor;
-      mask-composite: exclude;
-      pointer-events: none;
+    .eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--accent);
     }
 
-    /* Accordion smooth height */
-    .faq-content {
-      max-height: 0;
+    /* Header */
+    .site-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      color: var(--ink);
+      background: rgba(250, 249, 245, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .brand-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: 0.08em;
+      line-height: 1;
+    }
+
+    .brand-sub {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      opacity: 0.65;
+      margin-top: 3px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .nav-links a {
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: none;
+      color: inherit;
+      opacity: 0.75;
+      transition: opacity 0.2s;
+    }
+
+    .nav-links a:hover {
+      opacity: 1;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 24px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--bg);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid var(--ink);
+      cursor: pointer;
+      transition: transform 0.2s, background-color 0.2s;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      background: #2F2D28;
+    }
+
+    .btn-accent {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 28px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #1C1B18;
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.2s, filter 0.2s;
+    }
+
+    .btn-accent:hover {
+      transform: translateY(-1px);
+      filter: brightness(0.96);
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 26px;
+      border-radius: 999px;
+      background: transparent;
+      color: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--ink-muted);
+      background: rgba(28, 27, 24, 0.04);
+    }
+
+    /* Cena 1: Hero (ancoragem à esquerda) */
+    .hero-section {
+      padding: 144px 0 96px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 56px;
+      align-items: center;
+    }
+
+    .hero-title {
+      font-size: clamp(40px, 5.4vw, 68px);
+      font-weight: 700;
+      line-height: 1.04;
+      margin-top: 20px;
+    }
+
+    .hero-lead {
+      font-size: 18px;
+      line-height: 1.6;
+      color: var(--ink-muted);
+      max-width: 56ch;
+      margin-top: 24px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 36px;
+    }
+
+    .hero-card,
+    .dual-browser,
+    .day-card,
+    .faq-item,
+    .modal-card {
+      color: var(--ink);
+    }
+
+    .hero-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 24px 60px -24px rgba(28, 27, 24, 0.12);
+    }
+
+    .hero-card-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      margin-top: 12px;
+      font-size: 14px;
+    }
+
+    .pill-gold {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Cena 2: O PICO — Navegação Dupla Fixa */
+    .peak-stage {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 88px 24px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .peak-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .peak-heading {
+      font-size: clamp(26px, 3vw, 40px);
+      font-weight: 700;
+      line-height: 1.12;
+      max-width: 24ch;
+    }
+
+    .peak-steps-nav {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .peak-step-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-card);
+      color: var(--ink-muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s;
+    }
+
+    .peak-step-btn.is-active {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+
+    .dual-browser {
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
       overflow: hidden;
-      transition: max-height 0.35s ease, opacity 0.35s ease;
-      opacity: 0;
-    }
-    .faq-item.open .faq-content {
-      max-height: 300px;
-      opacity: 1;
-    }
-    .faq-item.open .faq-chevron {
-      transform: rotate(180deg);
+      box-shadow: 0 28px 70px -24px rgba(28, 27, 24, 0.16);
     }
 
-    /* Reveal Animations */
-    .reveal {
-      opacity: 0;
-      transform: translateY(24px);
-      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .reveal.visible {
-      opacity: 1;
-      transform: translateY(0);
+    .browser-chrome {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
     }
 
-    /* Subtle Hero Glow */
-    .hero-glow {
-      background: radial-gradient(circle at 20% 20%, rgba(0, 229, 209, 0.14), transparent 45%),
-                  radial-gradient(circle at 80% 30%, rgba(59, 130, 246, 0.12), transparent 45%),
-                  radial-gradient(circle at 50% 80%, rgba(124, 58, 237, 0.10), transparent 50%);
+    .chrome-dots {
+      display: flex;
+      gap: 6px;
     }
 
-    /* Smooth tab panel fade */
-    .tab-panel {
-      animation: fadeSlide 0.35s ease;
+    .chrome-dots span {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: #D7D3C8;
     }
-    @keyframes fadeSlide {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
+
+    .chrome-url {
+      flex: 1;
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 13px;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .browser-split {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      min-height: 390px;
+    }
+
+    .browser-web-pane {
+      padding: 28px;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #FFFFFF;
+    }
+
+    .browser-ai-pane {
+      padding: 24px;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .ai-prompt-box {
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .ai-structured-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      font-size: 13px;
+    }
+
+    .ai-table-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0;
+      border-top: 1px solid var(--border);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ai-table-row:first-child {
+      border-top: none;
+    }
+
+    /* Cena 3: Trilho horizontal */
+    .track-stage {
+      width: 100%;
+      padding: 96px 0 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+    }
+
+    .track-header {
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .track-card {
+      flex: 0 0 380px;
+      background: var(--surface-card);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 280px;
+    }
+
+    .track-card h3 {
+      font-size: 22px;
+      margin-top: 16px;
+    }
+
+    .track-card p {
+      font-size: 15px;
+      color: var(--ink-muted);
+      margin-top: 10px;
+    }
+
+    /* Cena 4: Fundo que viaja (Segurança) */
+    .security-section {
+      padding: 112px 0;
+    }
+
+    .security-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: start;
+    }
+
+    .security-item {
+      padding: 24px 0;
+      border-top: 1px solid rgba(250, 249, 245, 0.16);
+    }
+
+    .security-item:last-child {
+      border-bottom: 1px solid rgba(250, 249, 245, 0.16);
+    }
+
+    /* Cena 5: Changelog agrupado por dia + FAQ */
+    .changelog-section {
+      padding: 104px 0;
+    }
+
+    .changelog-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 28px 0 36px;
+    }
+
+    .filter-pill {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-card);
+      color: var(--ink-muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-pill.is-active {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+
+    .changelog-list {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .day-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 28px;
+    }
+
+    .day-card-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .day-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .tool-chip {
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .day-details {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      list-style: none;
+      padding-left: 0;
+      margin-bottom: 0;
+    }
+
+    .day-details li {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+
+    .day-details li:last-child {
+      border-bottom: none;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* FAQ */
+    .faq-section {
+      padding: 40px 0 104px;
+    }
+
+    .faq-list {
+      margin-top: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .faq-item {
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+    }
+
+    .faq-trigger {
+      width: 100%;
+      padding: 20px 24px;
+      background: transparent;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      text-align: left;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .faq-body {
+      padding: 0 24px 20px;
+      font-size: 15px;
+      color: var(--ink-muted);
+      display: none;
+    }
+
+    .faq-item.is-open .faq-body {
+      display: block;
+    }
+
+    /* Cena 6: Download & Footer */
+    .download-section {
+      padding: 96px 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+    }
+
+    .download-box {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 40px;
+      align-items: center;
+    }
+
+    .site-footer {
+      padding: 40px 0;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--ink-muted);
+    }
+
+    /* Modals & Floating Button */
+    .floating-feedback-btn {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 45;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 18px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--bg);
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 14px 32px rgba(28, 27, 24, 0.22);
+      cursor: pointer;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(28, 27, 24, 0.45);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.25);
+      position: relative;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-card);
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-card);
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--ink);
+    }
+
+    .sub-muted {
+      font-size: 0.72em;
+      font-weight: 400;
+      opacity: 0.62;
+    }
+
+    @media (max-width: 900px) {
+      .nav-links { display: none; }
+      .hero-grid, .browser-split, .security-grid, .download-box {
+        grid-template-columns: 1fr;
+      }
+      .browser-web-pane {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .track-card {
+        flex: 0 0 300px;
+      }
     }
   </style>
 </head>
-<body class="antialiased selection:bg-lumina-blue/20 selection:text-lumina-navy">
+<body>
 
-  <!-- Shared SVG Gradient Definitions (hidden) -->
-  <svg width="0" height="0" class="absolute pointer-events-none" aria-hidden="true">
-    <defs>
-      <linearGradient id="luminaGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#00E5D1" />
-        <stop offset="50%" stop-color="#3B82F6" />
-        <stop offset="100%" stop-color="#7C3AED" />
-      </linearGradient>
-    </defs>
-  </svg>
-
-  <!-- 1. HEADER / NAVEGAÇÃO FIXA -->
-  <header class="fixed top-0 inset-x-0 z-50 bg-white/85 backdrop-blur-md border-b border-slate-100">
-    <div class="max-w-7xl mx-auto px-5 sm:px-8 h-20 flex items-center justify-between">
-      <!-- Logo Inline SVG -->
-      <a href="#topo" class="flex items-center gap-3 group focus:outline-none" aria-label="Lumina Navegador IA">
-        <svg class="w-10 h-10 shrink-0 transition-transform duration-300 group-hover:scale-105" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="50" cy="50" r="43" stroke="url(#luminaGrad)" stroke-width="8.5" />
-          <!-- Estilizado L curvado à esquerda -->
-          <path d="M31 28 C38 28 41 33 41 40 L41 55 C41 60 44 62 49 62 L57 62 C61 62 63 65 63 69 C63 71 61 72 58 72 L42 72 C33 72 29 66 29 57 L29 31 C29 29 30 28 31 28 Z" fill="url(#luminaGrad)" />
-          <!-- Estrela de 4 pontas à direita -->
-          <path d="M65 25 C66.2 33 68 35 76 36 C68 37 66.2 39 65 47 C63.8 39 62 37 54 36 C62 35 63.8 33 65 25 Z" fill="url(#luminaGrad)" />
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#abertura" class="brand" aria-label="Lumina Navegador IA">
+        <svg width="36" height="36" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="50" cy="50" r="43" stroke="#D8A71C" stroke-width="8.5" />
+          <path d="M31 28 C38 28 41 33 41 40 L41 55 C41 60 44 62 49 62 L57 62 C61 62 63 65 63 69 C63 71 61 72 58 72 L42 72 C33 72 29 66 29 57 L29 31 C29 29 30 28 31 28 Z" fill="#1C1B18" />
+          <path d="M65 25 C66.2 33 68 35 76 36 C68 37 66.2 39 65 47 C63.8 39 62 37 54 36 C62 35 63.8 33 65 25 Z" fill="#D8A71C" />
         </svg>
-        <div class="flex flex-col leading-none">
-          <span class="font-display font-extrabold text-xl tracking-[0.12em] text-lumina-navy">LUMINA</span>
-          <span class="text-[9.5px] font-semibold tracking-[0.26em] text-lumina-slate mt-1">NAVEGADOR IA</span>
+        <div>
+          <div class="brand-title">LUMINA</div>
+          <div class="brand-sub">NAVEGADOR IA</div>
         </div>
       </a>
 
-      <!-- Desktop Navigation -->
-      <nav class="hidden md:flex items-center gap-6 lg:gap-8 text-sm font-medium text-lumina-slate">
-        <a href="#recursos" class="hover:text-lumina-navy transition-colors">Recursos</a>
-        <a href="#como-funciona" class="hover:text-lumina-navy transition-colors">Como Funciona</a>
-        <a href="#atualizacoes" class="hover:text-lumina-navy transition-colors">Atualizações</a>
-        <a href="#faq" class="hover:text-lumina-navy transition-colors">FAQ</a>
-        <a href="#contato" class="hover:text-lumina-navy transition-colors">Contato</a>
-        <a href="#download" class="hover:text-lumina-navy transition-colors">Download</a>
+      <nav class="nav-links">
+        <a href="#pico">Na Prática</a>
+        <a href="#ferramentas">Ferramentas</a>
+        <a href="#seguranca">Privacidade</a>
+        <a href="#atualizacoes">Atualizações</a>
+        <a href="#download">Download</a>
       </nav>
 
-      <!-- Desktop CTA + Theme Toggle -->
-      <div class="hidden md:flex items-center gap-3">
-        <button id="theme-toggle-desktop" type="button" class="theme-toggle p-2.5 rounded-full border border-slate-200 text-lumina-navy hover:bg-slate-100 transition-colors" aria-label="Alternar modo claro/escuro" title="Alternar tema">
-          <svg class="w-4 h-4 hidden theme-icon-sun" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="4" />
-            <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
-          </svg>
-          <svg class="w-4 h-4 theme-icon-moon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
-          </svg>
-        </button>
-        <a href="#download" class="bg-lumina-gradient text-white text-sm font-semibold px-6 py-2.5 rounded-full shadow-sm hover:shadow-md hover:opacity-95 transition-all">
-          Baixar Agora
-        </a>
-      </div>
-
-      <!-- Mobile Controls -->
-      <div class="flex md:hidden items-center gap-2">
-        <button id="theme-toggle-mobile" type="button" class="theme-toggle p-2 rounded-xl border border-slate-200 text-lumina-navy hover:bg-slate-100 transition-colors" aria-label="Alternar modo claro/escuro">
-          <svg class="w-5 h-5 hidden theme-icon-sun" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="4" />
-            <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
-          </svg>
-          <svg class="w-5 h-5 theme-icon-moon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
-          </svg>
-        </button>
-        <button id="mobile-menu-btn" type="button" class="p-2 rounded-xl text-lumina-navy hover:bg-slate-100 transition-colors" aria-label="Abrir menu" aria-expanded="false">
-          <svg id="icon-menu-open" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-          </svg>
-          <svg id="icon-menu-close" class="w-6 h-6 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-    </div>
-
-    <!-- Mobile Navigation Panel -->
-    <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-slate-100 px-6 pb-6 pt-2 space-y-2.5 shadow-sm">
-      <a href="#recursos" class="mobile-link block py-2 text-base font-medium text-lumina-navy hover:text-lumina-blue">Recursos</a>
-      <a href="#como-funciona" class="mobile-link block py-2 text-base font-medium text-lumina-navy hover:text-lumina-blue">Como Funciona</a>
-      <a href="#seguranca" class="mobile-link block py-2 text-base font-medium text-lumina-navy hover:text-lumina-blue">Segurança</a>
-      <a href="#atualizacoes" class="mobile-link block py-2 text-base font-medium text-lumina-navy hover:text-lumina-blue">Atualizações</a>
-      <a href="#faq" class="mobile-link block py-2 text-base font-medium text-lumina-navy hover:text-lumina-blue">FAQ</a>
-      <a href="#contato" class="mobile-link block py-2 text-base font-medium text-lumina-navy hover:text-lumina-blue">Contato</a>
-      <a href="#download" class="mobile-link block py-2 text-base font-medium text-lumina-navy hover:text-lumina-blue">Download</a>
-      <a href="#download" class="mobile-link mt-2 block text-center bg-lumina-gradient text-white font-semibold px-6 py-3 rounded-full">
-        Baixar Agora
-      </a>
+      <button type="button" onclick="downloadLatestWindows()" class="btn-primary">
+        Baixar para Windows
+      </button>
     </div>
   </header>
 
-  <main id="topo" class="pt-20">
-    <!-- 2. HERO SECTION -->
-    <section class="hero-glow pt-14 pb-20 sm:pt-20 sm:pb-28 px-5 sm:px-8">
-      <div class="max-w-7xl mx-auto">
-        <div class="text-center max-w-3xl mx-auto reveal">
-          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-slate-200/80 shadow-xs mb-6">
-            <span class="w-2 h-2 rounded-full bg-lumina-gradient"></span>
-            <span id="hero-version-badge" class="text-xs font-semibold tracking-wide text-lumina-navy">Versão mais recente disponível para Windows</span>
+  <main>
+    <!-- CENA 1: ABERTURA (ancorada à esquerda) -->
+    <section id="abertura" class="hero-section">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">
+            <span class="eyebrow-dot"></span>
+            <span id="hero-version-badge">Navegador Desktop para Pessoas, IA e Agentes</span>
           </div>
 
-          <h1 class="font-display font-extrabold text-4xl sm:text-5xl lg:text-6xl tracking-tight text-lumina-navy leading-[1.12]">
-            A web mais inteligente começa com o <span class="text-lumina-gradient">Lumina</span>
+          <h1 class="hero-title" data-fx="palavras">
+            Navegar deixou de ser olhar abas em silêncio.
           </h1>
 
-          <p class="mt-6 text-base sm:text-lg text-lumina-slate leading-relaxed max-w-2xl mx-auto">
-            Um navegador clean, ultrarrápido e projetado desde o zero para a era da inteligência artificial. Resuma páginas, organize abas e encontre respostas sem sair do que está fazendo.
+          <p class="hero-lead" data-fx="surgir" data-fx-atraso="180">
+            Um navegador moderno, limpo e rápido onde você vê a interface real da web enquanto conversa com a IA e seus agentes para transformar páginas em respostas estruturadas.
           </p>
 
-          <div class="mt-9 flex flex-col sm:flex-row items-center justify-center gap-4">
-            <a href="#download" class="w-full sm:w-auto bg-lumina-gradient text-white font-semibold px-8 py-4 rounded-full shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2.5">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
-              </svg>
-              Baixar para Windows
-            </a>
-            <a href="#recursos" class="w-full sm:w-auto bg-white text-lumina-navy font-semibold px-8 py-4 rounded-full border border-slate-200 hover:border-slate-300 hover:bg-slate-50 transition-all">
-              Explorar recursos
+          <div class="hero-actions" data-fx="subir" data-fx-atraso="280">
+            <button type="button" onclick="downloadLatestWindows()" class="btn-accent">
+              Baixar Lumina (.exe)
+            </button>
+            <a href="#pico" class="btn-ghost">
+              Ver navegação dupla ao vivo
             </a>
           </div>
         </div>
 
-        <!-- Interactive Browser Mockup -->
-        <div class="mt-14 sm:mt-16 max-w-5xl mx-auto reveal">
-          <div class="rounded-3xl bg-white border border-slate-200/90 shadow-[0_24px_70px_-20px_rgba(27,30,63,0.14)] overflow-hidden">
-            <!-- Top Window Bar -->
-            <div class="bg-lumina-bg border-b border-slate-200/70 px-4 sm:px-5 pt-3 pb-2.5 flex flex-wrap items-center gap-3">
-              <!-- Traffic lights -->
-              <div class="flex items-center gap-1.5 mr-2">
-                <span class="w-3 h-3 rounded-full bg-rose-300"></span>
-                <span class="w-3 h-3 rounded-full bg-amber-300"></span>
-                <span class="w-3 h-3 rounded-full bg-emerald-300"></span>
-              </div>
-              <!-- Tabs -->
-              <div class="flex items-center gap-1.5 overflow-x-auto flex-1 min-w-[200px]">
-                <button type="button" class="flex items-center gap-2 px-3.5 py-1.5 rounded-t-xl bg-white text-xs font-semibold text-lumina-navy border border-b-0 border-slate-200/80 shadow-xs whitespace-nowrap">
-                  <span class="w-2 h-2 rounded-full bg-lumina-cyan"></span>
-                  Relatório IA 2026
-                </button>
-                <button type="button" class="flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-medium text-lumina-slate hover:bg-white/60 whitespace-nowrap transition-colors">
-                  Documentação Design
-                </button>
-                <button type="button" class="flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-medium text-lumina-slate hover:bg-white/60 whitespace-nowrap transition-colors">
-                  Pesquisa Mercado
-                </button>
+        <div class="hero-card" data-fx-mouse="12">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+            <strong class="font-display" style="font-size:16px;">Espaço de Trabalho Ativo</strong>
+            <span class="pill-gold">IA + Agentes</span>
+          </div>
+          <div class="hero-card-row">
+            <span><strong>/resumir</strong> — Síntese da aba atual</span>
+            <span style="opacity:0.55;">Ctrl+L</span>
+          </div>
+          <div class="hero-card-row">
+            <span><strong>@Trabalho</strong> — Comparar múltiplas abas</span>
+            <span style="opacity:0.55;">Agente</span>
+          </div>
+          <div class="hero-card-row">
+            <span><strong>Tradutor Nativo</strong> — Página inteira em PT-BR</span>
+            <span style="opacity:0.55;">Alt+T</span>
+          </div>
+          <div class="hero-card-row">
+            <span><strong>Favorito</strong> <span class="sub-muted">by BookmarkPro</span></span>
+            <span style="opacity:0.55;">Alt+B</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CENA 2: O PICO — NAVEGAÇÃO DUPLA EM TEMPO REAL -->
+    <section id="pico" data-fx-fixa data-fx-altura="4" data-fx-etapas="3">
+      <div class="fx-palco">
+        <div class="peak-stage">
+          <div class="peak-top">
+            <div>
+              <div class="eyebrow"><span class="eyebrow-dot"></span> Navegação Dupla em Tempo Real</div>
+              <h2 class="peak-heading" style="margin-top:8px;">
+                Você navega na web. A IA estrutura o resultado ao lado.
+              </h2>
+            </div>
+
+            <div class="peak-steps-nav" role="tablist" aria-label="Etapas da navegação dupla">
+              <button type="button" class="peak-step-btn is-active" data-peak-step="1">1. Pesquisar &amp; Extrair</button>
+              <button type="button" class="peak-step-btn" data-peak-step="2">2. Traduzir ao Vivo</button>
+              <button type="button" class="peak-step-btn" data-peak-step="3">3. Comparar com Agente</button>
+            </div>
+          </div>
+
+          <div class="dual-browser">
+            <div class="browser-chrome">
+              <div class="chrome-dots"><span></span><span></span><span></span></div>
+              <div class="chrome-url">
+                <span id="peak-url">https://docs.exemplo.dev/api/agents</span>
+                <span id="peak-chrome-badge" class="pill-gold">IA Ativa</span>
               </div>
             </div>
 
-            <!-- Address Bar -->
-            <div class="bg-white border-b border-slate-100 px-4 sm:px-5 py-2.5 flex items-center gap-3">
-              <div class="flex items-center gap-2 text-slate-400">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
-              </div>
-              <div class="flex-1 bg-lumina-bg rounded-full px-4 py-1.5 flex items-center gap-2 text-xs text-lumina-slate border border-slate-200/60">
-                <svg class="w-3.5 h-3.5 text-emerald-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 11V7a4 4 0 00-8 0v4m-1 0h10a1 1 0 011 1v7a1 1 0 01-1 1H3a1 1 0 01-1-1v-7a1 1 0 011-1z" /></svg>
-                <span class="truncate">lumina.ai/insights/futuro-da-navegacao-2026</span>
-              </div>
-              <div class="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full bg-lumina-bg text-[11px] font-semibold text-lumina-navy border border-slate-200/70">
-                <span class="w-1.5 h-1.5 rounded-full bg-lumina-purple"></span>
-                Lumina AI Ativa
-              </div>
-            </div>
-
-            <!-- Browser Body: Page Content + AI Side Panel -->
-            <div class="grid grid-cols-1 lg:grid-cols-12">
-              <!-- Webpage Simulation -->
-              <div class="lg:col-span-7 p-6 sm:p-8 bg-white">
-                <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-lumina-blue mb-2">Tecnologia &amp; Produtividade</span>
-                <h3 class="font-display font-bold text-xl sm:text-2xl text-lumina-navy leading-snug">
-                  Como navegadores nativos em IA economizam até 40% do tempo de pesquisa
-                </h3>
-                <p class="mt-3 text-sm text-lumina-slate leading-relaxed">
-                  A sobrecarga de abas abertas e a troca constante entre aplicativos reduziram o foco no trabalho digital. A nova geração de navegadores integra assistentes contextuais diretamente na interface, permitindo analisar documentos extensos e comparar fontes em segundos.
-                </p>
-                <div class="mt-6 grid grid-cols-2 gap-3">
-                  <div class="p-4 rounded-2xl bg-lumina-bg border border-slate-100">
-                    <div class="font-display font-extrabold text-2xl text-lumina-gradient">40%</div>
-                    <div class="text-xs text-lumina-slate mt-1">Menos tempo em buscas repetitivas</div>
-                  </div>
-                  <div class="p-4 rounded-2xl bg-lumina-bg border border-slate-100">
-                    <div class="font-display font-extrabold text-2xl text-lumina-navy">3.2x</div>
-                    <div class="text-xs text-lumina-slate mt-1">Mais agilidade para sintetizar artigos</div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- AI Sidebar -->
-              <div class="lg:col-span-5 bg-lumina-bg/90 border-t lg:border-t-0 lg:border-l border-slate-200/70 p-5 sm:p-6 flex flex-col justify-between">
+            <div class="browser-split">
+              <!-- Esquerda: Interface real do site navegado -->
+              <div class="browser-web-pane">
                 <div>
-                  <div class="flex items-center justify-between mb-4">
-                    <div class="flex items-center gap-2">
-                      <span class="w-6 h-6 rounded-lg bg-lumina-gradient flex items-center justify-center">
-                        <svg class="w-3.5 h-3.5 text-white" viewBox="0 0 24 24" fill="currentColor">
-                          <path d="M12 2C12.8 7.5 16.5 11.2 22 12C16.5 12.8 12.8 16.5 12 22C11.2 16.5 7.5 12.8 2 12C7.5 11.2 11.2 7.5 12 2Z" />
-                        </svg>
-                      </span>
-                      <span class="font-display font-bold text-sm text-lumina-navy">Painel Lumina IA</span>
-                    </div>
-                    <span class="text-[10px] font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">Online</span>
+                  <div id="peak-web-kicker" style="font-size:12px;font-weight:600;color:var(--accent-ink);text-transform:uppercase;letter-spacing:0.08em;">
+                    Documentação Técnica
+                  </div>
+                  <h3 id="peak-web-title" style="font-size:24px;margin-top:8px;">
+                    Autonomous Agents &amp; Context Protocol
+                  </h3>
+                  <p id="peak-web-body" style="font-size:15px;color:var(--ink-muted);margin-top:12px;max-width:48ch;">
+                    Página carregada diretamente na janela do navegador. Sem copiar e colar: o Lumina lê a estrutura real da aba respeitando os domínios permitidos.
+                  </p>
+                </div>
+
+                <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px;">
+                  <span class="tool-chip" id="peak-web-tag1">Aba: Pesquisa</span>
+                  <span class="tool-chip" id="peak-web-tag2">Perfil: Trabalho</span>
+                </div>
+              </div>
+
+              <!-- Direita: Navegação conversacional + resultado estruturado -->
+              <div class="browser-ai-pane">
+                <div>
+                  <div style="font-size:12px;font-weight:600;color:var(--ink-muted);margin-bottom:10px;">
+                    CONVERSA COM A IA &amp; RESULTADO ESTRUTURADO
+                  </div>
+                  <div id="peak-ai-prompt" class="ai-prompt-box">
+                    /resumir extraia os 3 requisitos principais desta página
                   </div>
 
-                  <!-- User Prompt Bubble -->
-                  <div class="bg-white border border-slate-200/70 rounded-2xl rounded-tr-sm px-4 py-2.5 text-xs text-lumina-navy font-medium ml-6 mb-3 shadow-xs">
-                    Resuma os 3 pontos principais desta página para mim.
-                  </div>
-
-                  <!-- AI Response Bubble -->
-                  <div id="hero-ai-response" class="bg-white border border-slate-200/80 rounded-2xl rounded-tl-sm p-4 text-xs text-lumina-slate leading-relaxed shadow-xs">
-                    <p class="font-semibold text-lumina-navy mb-2">Aqui está o resumo instantâneo:</p>
-                    <ul class="space-y-1.5 list-disc list-inside">
-                      <li>Navegadores com IA evitam a troca constante entre abas e apps.</li>
-                      <li>Economia média de <strong class="text-lumina-navy">40% no tempo</strong> gasto em pesquisas.</li>
-                      <li>Sínteses contextuais aceleram a leitura em até <strong class="text-lumina-navy">3.2x</strong>.</li>
-                    </ul>
+                  <div id="peak-ai-result" class="ai-structured-card" style="margin-top:12px;">
+                    <!-- Preenchido via JS conforme a etapa/rolagem -->
                   </div>
                 </div>
 
-                <!-- Interactive mini input -->
-                <form id="hero-ai-form" class="mt-4 flex items-center gap-2 bg-white border border-slate-200 rounded-full p-1.5 pl-4">
-                  <input id="hero-ai-input" type="text" placeholder="Pergunte algo sobre esta página..." class="w-full text-xs text-lumina-navy placeholder:text-slate-400 focus:outline-none bg-transparent" />
-                  <button type="submit" class="w-8 h-8 rounded-full bg-lumina-gradient text-white flex items-center justify-center shrink-0 hover:opacity-90 transition-opacity" aria-label="Enviar pergunta">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 5l7 7-7 7" /></svg>
-                  </button>
-                </form>
+                <div style="font-size:12px;color:var(--ink-muted);display:flex;justify-content:space-between;">
+                  <span>Role a página ou clique nas etapas acima</span>
+                  <span id="peak-progress-label" style="font-variant-numeric:tabular-nums;">Etapa 1 de 3</span>
+                </div>
               </div>
             </div>
           </div>
@@ -430,572 +899,212 @@
       </div>
     </section>
 
-    <!-- 3. SEÇÃO DE RECURSOS -->
-    <section id="recursos" class="py-20 sm:py-28 bg-lumina-bg px-5 sm:px-8 border-y border-slate-100">
-      <div class="max-w-7xl mx-auto">
-        <div class="text-center max-w-2xl mx-auto mb-16 reveal">
-          <span class="text-xs font-bold uppercase tracking-[0.2em] text-lumina-blue">Recursos Nativos</span>
-          <h2 class="mt-3 font-display font-extrabold text-3xl sm:text-4xl text-lumina-navy">
-            Tudo o que você precisa para navegar com mais foco
-          </h2>
-          <p class="mt-4 text-lumina-slate">
-            Recursos inteligentes integrados de forma leve e discreta, respeitando a sua produtividade e privacidade.
-          </p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-          <!-- Card 1 -->
-          <div class="reveal bg-white p-8 rounded-3xl border border-slate-100 hover:border-slate-200 hover:shadow-[0_12px_40px_-15px_rgba(27,30,63,0.1)] transition-all">
-            <div class="w-12 h-12 rounded-2xl bg-slate-50 flex items-center justify-center mb-6 border border-slate-100">
-              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="url(#luminaGrad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
-                <path d="M14 2v6h6M8 13h8M8 17h5" />
-              </svg>
-            </div>
-            <h3 class="font-display font-bold text-lg text-lumina-navy">Resumo Instantâneo com IA</h3>
-            <p class="mt-2.5 text-sm text-lumina-slate leading-relaxed">
-              Transforme artigos longos, PDFs e vídeos em tópicos objetivos com um único clique no painel lateral.
-            </p>
-          </div>
-
-          <!-- Card 2 -->
-          <div class="reveal bg-white p-8 rounded-3xl border border-slate-100 hover:border-slate-200 hover:shadow-[0_12px_40px_-15px_rgba(27,30,63,0.1)] transition-all">
-            <div class="w-12 h-12 rounded-2xl bg-slate-50 flex items-center justify-center mb-6 border border-slate-100">
-              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="url(#luminaGrad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="11" cy="11" r="7" />
-                <path d="M21 21l-4.35-4.35" />
-              </svg>
-            </div>
-            <h3 class="font-display font-bold text-lg text-lumina-navy">Tradutor Nativo (Alt+T)</h3>
-            <p class="mt-2.5 text-sm text-lumina-slate leading-relaxed">
-              Traduza páginas inteiras ou trechos selecionados para Português (Brasil) em segundos, sem sair da aba.
-            </p>
-          </div>
-
-          <!-- Card 3 -->
-          <div class="reveal bg-white p-8 rounded-3xl border border-slate-100 hover:border-slate-200 hover:shadow-[0_12px_40px_-15px_rgba(27,30,63,0.1)] transition-all">
-            <div class="w-12 h-12 rounded-2xl bg-slate-50 flex items-center justify-center mb-6 border border-slate-100">
-              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="url(#luminaGrad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="4" width="18" height="16" rx="3" />
-                <path d="M3 10h18M9 4v6" />
-              </svg>
-            </div>
-            <h3 class="font-display font-bold text-lg text-lumina-navy">
-              Favorito <span class="text-xs font-normal text-lumina-slate/70">by BookmarkPro</span>
-            </h3>
-            <p class="mt-2.5 text-sm text-lumina-slate leading-relaxed">
-              Organizador inteligente de favoritos por perfil com verificação de links, categorias e busca instantânea.
-            </p>
-          </div>
-
-          <!-- Card 4 -->
-          <div class="reveal bg-white p-8 rounded-3xl border border-slate-100 hover:border-slate-200 hover:shadow-[0_12px_40px_-15px_rgba(27,30,63,0.1)] transition-all">
-            <div class="w-12 h-12 rounded-2xl bg-slate-50 flex items-center justify-center mb-6 border border-slate-100">
-              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="url(#luminaGrad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                <path d="M9 12l2 2 4-4" />
-              </svg>
-            </div>
-            <h3 class="font-display font-bold text-lg text-lumina-navy">Privacidade e Bloqueio Nativo</h3>
-            <p class="mt-2.5 text-sm text-lumina-slate leading-relaxed">
-              Controle de domínios bloqueados para leitura da IA e chave API armazenada com criptografia nativa do Windows.
-            </p>
-          </div>
-
-          <!-- Card 5 -->
-          <div class="reveal bg-white p-8 rounded-3xl border border-slate-100 hover:border-slate-200 hover:shadow-[0_12px_40px_-15px_rgba(27,30,63,0.1)] transition-all">
-            <div class="w-12 h-12 rounded-2xl bg-slate-50 flex items-center justify-center mb-6 border border-slate-100">
-              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="url(#luminaGrad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
-              </svg>
-            </div>
-            <h3 class="font-display font-bold text-lg text-lumina-navy">Velocidade e Leveza</h3>
-            <p class="mt-2.5 text-sm text-lumina-slate leading-relaxed">
-              Perfis isolados (Trabalho e Pessoal), layout em barra superior ou lateral e atualização automática.
-            </p>
-          </div>
-
-          <!-- Card 6 -->
-          <div class="reveal bg-white p-8 rounded-3xl border border-slate-100 hover:border-slate-200 hover:shadow-[0_12px_40px_-15px_rgba(27,30,63,0.1)] transition-all">
-            <div class="w-12 h-12 rounded-2xl bg-slate-50 flex items-center justify-center mb-6 border border-slate-100">
-              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="url(#luminaGrad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8" />
-                <polyline points="16 6 12 2 8 6" />
-                <line x1="12" y1="2" x2="12" y2="15" />
-              </svg>
-            </div>
-            <h3 class="font-display font-bold text-lg text-lumina-navy">Atualizações Automáticas</h3>
-            <p class="mt-2.5 text-sm text-lumina-slate leading-relaxed">
-              Receba novos recursos e melhorias automaticamente via GitHub Releases em segundo plano.
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. SEÇÃO INTERATIVA "COMO FUNCIONA NA PRÁTICA" -->
-    <section id="como-funciona" class="py-20 sm:py-28 px-5 sm:px-8 bg-white">
-      <div class="max-w-6xl mx-auto">
-        <div class="text-center max-w-2xl mx-auto mb-12 reveal">
-          <span class="text-xs font-bold uppercase tracking-[0.2em] text-lumina-purple">Experiência Interativa</span>
-          <h2 class="mt-3 font-display font-extrabold text-3xl sm:text-4xl text-lumina-navy">
-            Como funciona na prática
-          </h2>
-          <p class="mt-4 text-lumina-slate">
-            Clique nas abas abaixo para experimentar os modos de IA do Lumina em tempo real.
-          </p>
-        </div>
-
-        <!-- Tabs -->
-        <div class="flex flex-wrap justify-center gap-2 sm:gap-3 mb-10 reveal" role="tablist">
-          <button type="button" data-tab="resumir" class="demo-tab active px-5 py-2.5 rounded-full text-sm font-semibold transition-all bg-lumina-gradient text-white shadow-sm">
-            Resumir Artigo
-          </button>
-          <button type="button" data-tab="escrita" class="demo-tab px-5 py-2.5 rounded-full text-sm font-semibold transition-all bg-lumina-bg text-lumina-slate hover:text-lumina-navy border border-slate-200/70">
-            Assistente de Escrita
-          </button>
-          <button type="button" data-tab="tradutor" class="demo-tab px-5 py-2.5 rounded-full text-sm font-semibold transition-all bg-lumina-bg text-lumina-slate hover:text-lumina-navy border border-slate-200/70">
-            Tradutor Contextual
-          </button>
-        </div>
-
-        <!-- Demo Display Container -->
-        <div class="reveal rounded-3xl bg-lumina-bg border border-slate-200/80 p-6 sm:p-10 shadow-sm">
-          <!-- Tab 1: Resumir Artigo -->
-          <div id="tab-resumir" class="tab-panel grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-            <div>
-              <h3 class="font-display font-bold text-2xl text-lumina-navy">Síntese em segundos, direto na página</h3>
-              <p class="mt-3 text-sm sm:text-base text-lumina-slate leading-relaxed">
-                Está lendo um artigo técnico ou documento longo? Acione o Lumina para extrair os principais argumentos, dados e conclusões sem precisar copiar e colar em outro lugar.
-              </p>
-              <div class="mt-6 flex items-center gap-3 text-xs font-semibold text-lumina-navy">
-                <span class="px-3 py-1 rounded-full bg-white border border-slate-200">Atalho: Ctrl + L</span>
-                <span class="px-3 py-1 rounded-full bg-white border border-slate-200">Contexto multi-abas</span>
-              </div>
-            </div>
-            <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs space-y-3">
-              <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                <span class="text-xs font-bold text-lumina-navy">Resumo gerado pela IA</span>
-                <span class="text-[11px] font-medium text-lumina-blue">Leitura de 12 min → 30 seg</span>
-              </div>
-              <p class="text-xs text-lumina-slate leading-relaxed">
-                <strong class="text-lumina-navy">1. Tendência Principal:</strong> Interfaces conversacionais integradas estão substituindo extensões isoladas.
-              </p>
-              <p class="text-xs text-lumina-slate leading-relaxed">
-                <strong class="text-lumina-navy">2. Impacto em Equipes:</strong> Redução expressiva na fadiga digital e no número de abas abertas.
-              </p>
-              <p class="text-xs text-lumina-slate leading-relaxed">
-                <strong class="text-lumina-navy">3. Conclusão:</strong> O navegador deixa de ser apenas um visor e passa a atuar como um copiloto.
-              </p>
-            </div>
-          </div>
-
-          <!-- Tab 2: Assistente de Escrita -->
-          <div id="tab-escrita" class="tab-panel hidden grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-            <div>
-              <h3 class="font-display font-bold text-2xl text-lumina-navy">Escreva e-mails e textos mais claros</h3>
-              <p class="mt-3 text-sm sm:text-base text-lumina-slate leading-relaxed">
-                Use as skills rápidas no painel lateral para ajustar o tom (formal, direto ou criativo), corrigir gramática e criar rascunhos completos instantaneamente.
-              </p>
-              <div class="mt-6 flex items-center gap-3 text-xs font-semibold text-lumina-navy">
-                <span class="px-3 py-1 rounded-full bg-white border border-slate-200">Tom Personalizável</span>
-                <span class="px-3 py-1 rounded-full bg-white border border-slate-200">Skills Integradas</span>
-              </div>
-            </div>
-            <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs space-y-3">
-              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Rascunho original</div>
-              <p class="text-xs text-slate-400 line-through">"oi manda o arquivo de novo pq nao abriu aqui valeu"</p>
-              <div class="border-t border-slate-100 pt-3">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-lumina-purple mb-1.5">Sugestão Lumina (Profissional)</div>
-                <p class="text-xs text-lumina-navy leading-relaxed font-medium">
-                  "Olá! Poderia, por gentileza, reenviar o arquivo? Tive um problema ao abri-lo por aqui. Obrigado!"
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Tab 3: Tradutor Contextual -->
-          <div id="tab-tradutor" class="tab-panel hidden grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-            <div>
-              <h3 class="font-display font-bold text-2xl text-lumina-navy">Tradução nativa instantânea (Alt+T)</h3>
-              <p class="mt-3 text-sm sm:text-base text-lumina-slate leading-relaxed">
-                Traduza páginas inteiras para Português (Brasil) mantendo o layout original, ou clique com o botão direito em qualquer trecho para traduzir na hora.
-              </p>
-              <div class="mt-6 flex items-center gap-3 text-xs font-semibold text-lumina-navy">
-                <span class="px-3 py-1 rounded-full bg-white border border-slate-200">Atalho: Alt + T</span>
-                <span class="px-3 py-1 rounded-full bg-white border border-slate-200">Auto-tradução opcional</span>
-              </div>
-            </div>
-            <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs space-y-3">
-              <div class="flex items-center justify-between text-[11px] font-semibold text-lumina-slate">
-                <span>Inglês (EN)</span>
-                <span class="text-lumina-blue">→</span>
-                <span class="text-lumina-navy">Português (BR)</span>
-              </div>
-              <div class="p-3 rounded-xl bg-lumina-bg text-xs text-lumina-slate">
-                "Let's touch base next week to streamline the onboarding flow."
-              </div>
-              <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-100 text-xs text-lumina-navy font-medium">
-                "Vamos conversar na semana que vem para simplificar o processo de integração."
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. SEÇÃO DE SEGURANÇA E PRIVACIDADE -->
-    <section id="seguranca" class="py-20 sm:py-24 px-5 sm:px-8 bg-lumina-bg border-y border-slate-100">
-      <div class="max-w-6xl mx-auto">
-        <div class="bg-white rounded-3xl border border-slate-200/80 p-8 sm:p-14 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center shadow-xs reveal">
-          <div class="lg:col-span-7">
-            <span class="text-xs font-bold uppercase tracking-[0.2em] text-lumina-cyan">Segurança em primeiro lugar</span>
-            <h2 class="mt-3 font-display font-extrabold text-3xl sm:text-4xl text-lumina-navy">
-              Seus dados pertencem a você. Sempre.
+    <!-- CENA 3: FERRAMENTAS NATIVAS EM TRILHO HORIZONTAL -->
+    <section id="ferramentas" data-fx-fixa data-fx-altura="3">
+      <div class="fx-palco">
+        <div class="track-stage">
+          <div class="track-header">
+            <div class="eyebrow"><span class="eyebrow-dot"></span> Ferramentas Integradas</div>
+            <h2 style="font-size:clamp(28px, 3.6vw, 44px);margin-top:10px;">
+              Tudo nativo, sem depender de dezenas de extensões.
             </h2>
-            <p class="mt-4 text-lumina-slate leading-relaxed">
-              O Lumina foi construído com privacidade por padrão. Sua chave da API fica protegida com criptografia nativa do Windows (DPAPI) e você define quais domínios são bloqueados para a IA.
-            </p>
-            <ul class="mt-7 space-y-3.5 text-sm font-medium text-lumina-navy">
-              <li class="flex items-center gap-3">
-                <span class="w-6 h-6 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
-                </span>
-                Chave API protegida com criptografia nativa (DPAPI)
-              </li>
-              <li class="flex items-center gap-3">
-                <span class="w-6 h-6 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
-                </span>
-                Controle total de domínios bloqueados para leitura da IA
-              </li>
-              <li class="flex items-center gap-3">
-                <span class="w-6 h-6 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
-                </span>
-                Sessões isoladas por perfil (Trabalho e Pessoal)
-              </li>
-            </ul>
           </div>
 
-          <div class="lg:col-span-5 flex justify-center">
-            <div class="w-56 h-56 sm:w-64 sm:h-64 rounded-full bg-lumina-bg border border-slate-200/80 flex items-center justify-center relative">
-              <div class="absolute inset-4 rounded-full border border-dashed border-lumina-blue/30"></div>
-              <svg class="w-24 h-24" viewBox="0 0 24 24" fill="none" stroke="url(#luminaGrad)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                <path d="M9 12l2 2 4-4" />
-              </svg>
-            </div>
+          <div data-fx="trilho">
+            <article class="track-card">
+              <div>
+                <span class="pill-gold">Atalho Alt+T</span>
+                <h3>Tradutor Nativo</h3>
+                <p>Traduza páginas inteiras ou apenas o texto selecionado com o botão direito para Português (Brasil), sem perder o layout original.</p>
+              </div>
+              <span style="font-size:13px;font-weight:600;">Incluso no Lumina</span>
+            </article>
+
+            <article class="track-card">
+              <div>
+                <span class="pill-gold">Atalho Alt+B</span>
+                <h3>Favorito <span class="sub-muted">by BookmarkPro</span></h3>
+                <p>Gerenciador completo de favoritos por perfil, com pastas hierárquicas, verificação de links quebrados e busca instantânea.</p>
+              </div>
+              <span style="font-size:13px;font-weight:600;">Perfis Trabalho &amp; Pessoal</span>
+            </article>
+
+            <article class="track-card">
+              <div>
+                <span class="pill-gold">Atalho Ctrl+K</span>
+                <h3>Skills &amp; Menção @</h3>
+                <p>Acione comandos rápidos como /resumir, /pontos-chave e /comparar cruzando informações entre múltiplas abas abertas.</p>
+              </div>
+              <span style="font-size:13px;font-weight:600;">Gemini 3.5 Flash / Pro</span>
+            </article>
+
+            <article class="track-card">
+              <div>
+                <span class="pill-gold">Evolução Contínua</span>
+                <h3>Sugestões &amp; Feedback</h3>
+                <p>Envie ideias de novas funções ou melhorias diretamente de dentro do navegador ou pelo site oficial.</p>
+              </div>
+              <span style="font-size:13px;font-weight:600;">Atualizações automáticas</span>
+            </article>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 5.5. SEÇÃO DE CHANGELOG E ATUALIZAÇÕES -->
-    <section id="atualizacoes" class="py-20 sm:py-28 px-5 sm:px-8 bg-white">
-      <div class="max-w-5xl mx-auto">
-        <div class="text-center max-w-2xl mx-auto mb-10 reveal">
-          <span class="text-xs font-bold uppercase tracking-[0.2em] text-lumina-blue">Changelog</span>
-          <h2 class="mt-3 font-display font-extrabold text-3xl sm:text-4xl text-lumina-navy">
-            Atualizações e novidades
+    <!-- CENA 4: PRIVACIDADE & ARQUITETURA (fundo escuro viaja) -->
+    <section id="seguranca" class="security-section" data-fx-fundo="#141311" data-fx-tinta="#FAF9F5">
+      <div class="container security-grid">
+        <div data-fx="subir">
+          <div class="eyebrow" style="color:#D8A71C;">
+            <span class="eyebrow-dot"></span> Controle &amp; Segurança
+          </div>
+          <h2 style="font-size:clamp(30px, 3.8vw, 48px);margin-top:14px;line-height:1.1;">
+            Um navegador não precisa ser passivo — e seus dados continuam seus.
           </h2>
-          <p class="mt-4 text-lumina-slate">
-            Acompanhe a evolução contínua do Lumina com melhorias de desempenho, IA e segurança.
+          <p style="margin-top:20px;opacity:0.75;max-width:46ch;">
+            O Lumina trabalha junto com você e com seus agentes mantendo o controle local no seu computador.
           </p>
         </div>
 
-        <!-- Filtros por categoria -->
-        <div class="flex flex-wrap justify-center gap-2 mb-12 reveal">
-          <button type="button" data-filter="todos" class="changelog-filter active px-4 py-2 rounded-full text-xs font-semibold bg-lumina-gradient text-white shadow-sm transition-all">
-            Todos
-          </button>
-          <button type="button" data-filter="novo" class="changelog-filter px-4 py-2 rounded-full text-xs font-semibold bg-lumina-bg text-lumina-slate border border-slate-200 hover:text-lumina-navy transition-all">
-            Novo
-          </button>
-          <button type="button" data-filter="melhoria" class="changelog-filter px-4 py-2 rounded-full text-xs font-semibold bg-lumina-bg text-lumina-slate border border-slate-200 hover:text-lumina-navy transition-all">
-            Melhoria
-          </button>
-          <button type="button" data-filter="seguranca" class="changelog-filter px-4 py-2 rounded-full text-xs font-semibold bg-lumina-bg text-lumina-slate border border-slate-200 hover:text-lumina-navy transition-all">
-            Segurança
-          </button>
-        </div>
-
-        <!-- Timeline (populada automaticamente por dia via changelog.json) -->
-        <div id="changelog-timeline" class="relative border-l-2 border-slate-200 ml-3 sm:ml-6 space-y-8 reveal">
-          <div class="pl-8 sm:pl-10 text-sm text-lumina-slate">Carregando atualizações...</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5.6. SEÇÃO DE FAQ (PERGUNTAS FREQUENTES) -->
-    <section id="faq" class="py-20 sm:py-28 px-5 sm:px-8 bg-lumina-bg border-y border-slate-100">
-      <div class="max-w-4xl mx-auto">
-        <div class="text-center max-w-2xl mx-auto mb-14 reveal">
-          <span class="text-xs font-bold uppercase tracking-[0.2em] text-lumina-purple">Tire suas dúvidas</span>
-          <h2 class="mt-3 font-display font-extrabold text-3xl sm:text-4xl text-lumina-navy">
-            Perguntas Frequentes
-          </h2>
-        </div>
-
-        <div class="space-y-4 reveal">
-          <!-- FAQ 1 -->
-          <div class="faq-item bg-white rounded-2xl border border-slate-200/80 overflow-hidden">
-            <button type="button" class="faq-trigger w-full px-6 py-5 text-left flex items-center justify-between gap-4">
-              <span class="font-display font-bold text-base text-lumina-navy">O Lumina respeita a minha privacidade?</span>
-              <svg class="faq-chevron w-5 h-5 text-lumina-slate shrink-0 transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
-            </button>
-            <div class="faq-content px-6 pb-5 text-sm text-lumina-slate leading-relaxed">
-              Sim. Sua chave da API fica salva localmente com criptografia nativa do Windows (DPAPI), e você pode bloquear domínios sensíveis (como bancos e cofres de senha) para que a IA nunca leia essas páginas.
-            </div>
-          </div>
-
-          <!-- FAQ 2 -->
-          <div class="faq-item bg-white rounded-2xl border border-slate-200/80 overflow-hidden">
-            <button type="button" class="faq-trigger w-full px-6 py-5 text-left flex items-center justify-between gap-4">
-              <span class="font-display font-bold text-base text-lumina-navy">Como funciona o Favorito by BookmarkPro?</span>
-              <svg class="faq-chevron w-5 h-5 text-lumina-slate shrink-0 transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
-            </button>
-            <div class="faq-content px-6 pb-5 text-sm text-lumina-slate leading-relaxed">
-              O gerenciador nativo de favoritos separa suas coleções por perfil (Trabalho e Pessoal), permite organizar em pastas, verificar links quebrados e importar/exportar seus favoritos facilmente.
-            </div>
-          </div>
-
-          <!-- FAQ 3 -->
-          <div class="faq-item bg-white rounded-2xl border border-slate-200/80 overflow-hidden">
-            <button type="button" class="faq-trigger w-full px-6 py-5 text-left flex items-center justify-between gap-4">
-              <span class="font-display font-bold text-base text-lumina-navy">Como o Lumina se atualiza?</span>
-              <svg class="faq-chevron w-5 h-5 text-lumina-slate shrink-0 transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
-            </button>
-            <div class="faq-content px-6 pb-5 text-sm text-lumina-slate leading-relaxed">
-              A versão instalada no Windows verifica novas versões automaticamente no GitHub Releases, baixa em segundo plano e atualiza em um clique.
-            </div>
-          </div>
-
-          <!-- FAQ 4 -->
-          <div class="faq-item bg-white rounded-2xl border border-slate-200/80 overflow-hidden">
-            <button type="button" class="faq-trigger w-full px-6 py-5 text-left flex items-center justify-between gap-4">
-              <span class="font-display font-bold text-base text-lumina-navy">O Lumina é gratuito?</span>
-              <svg class="faq-chevron w-5 h-5 text-lumina-slate shrink-0 transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
-            </button>
-            <div class="faq-content px-6 pb-5 text-sm text-lumina-slate leading-relaxed">
-              Sim, o navegador Lumina, o tradutor nativo e o Favorito by BookmarkPro são gratuitos. Para os recursos de IA generativa, basta inserir sua própria chave da API do Google Gemini.
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5.7. SEÇÃO DE FORMULÁRIO DE CONTATO -->
-    <section id="contato" class="py-20 sm:py-28 px-5 sm:px-8 bg-white">
-      <div class="max-w-5xl mx-auto">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start reveal">
-          <div class="lg:col-span-5">
-            <span class="text-xs font-bold uppercase tracking-[0.2em] text-lumina-cyan">Fale Conosco</span>
-            <h2 class="mt-3 font-display font-extrabold text-3xl sm:text-4xl text-lumina-navy">
-              Envie sua mensagem
-            </h2>
-            <p class="mt-4 text-lumina-slate leading-relaxed">
-              Tem dúvidas sobre o navegador, sugestões de novos recursos ou interesse em parcerias? Nossa equipe responde rapidamente.
+        <div data-fx="subir" data-fx-atraso="140">
+          <div class="security-item">
+            <h3 style="font-size:20px;">Chave API protegida com DPAPI</h3>
+            <p style="margin-top:8px;opacity:0.72;font-size:15px;">
+              Sua chave do Google Gemini é armazenada localmente com criptografia nativa do Windows.
             </p>
-            <div class="mt-8 space-y-4 text-sm text-lumina-slate">
-              <div class="flex items-center gap-3">
-                <span class="w-10 h-10 rounded-xl bg-lumina-bg border border-slate-200/80 flex items-center justify-center text-lumina-blue">
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
-                </span>
-                <span>contato@lumina.ai</span>
-              </div>
-              <div class="flex items-center gap-3">
-                <span class="w-10 h-10 rounded-xl bg-lumina-bg border border-slate-200/80 flex items-center justify-center text-lumina-purple">
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                </span>
-                <span>Atendimento em até 24h úteis</span>
-              </div>
-            </div>
           </div>
-
-          <div class="lg:col-span-7">
-            <form id="contact-form" class="bg-lumina-bg border border-slate-200/80 rounded-3xl p-6 sm:p-8 space-y-5" novalidate>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                <div>
-                  <label for="contact-name" class="block text-xs font-semibold text-lumina-navy mb-2">Nome completo</label>
-                  <input id="contact-name" type="text" required placeholder="Seu nome" class="w-full px-4 py-3 rounded-xl bg-white border border-slate-200 text-sm text-lumina-navy focus:outline-none focus:ring-2 focus:ring-lumina-blue/40" />
-                </div>
-                <div>
-                  <label for="contact-email" class="block text-xs font-semibold text-lumina-navy mb-2">E-mail</label>
-                  <input id="contact-email" type="email" required placeholder="voce@exemplo.com" class="w-full px-4 py-3 rounded-xl bg-white border border-slate-200 text-sm text-lumina-navy focus:outline-none focus:ring-2 focus:ring-lumina-blue/40" />
-                </div>
-              </div>
-
-              <div>
-                <label for="contact-subject" class="block text-xs font-semibold text-lumina-navy mb-2">Assunto</label>
-                <select id="contact-subject" class="w-full px-4 py-3 rounded-xl bg-white border border-slate-200 text-sm text-lumina-navy focus:outline-none focus:ring-2 focus:ring-lumina-blue/40">
-                  <option value="Suporte Técnico">Suporte Técnico</option>
-                  <option value="Parcerias">Parcerias</option>
-                  <option value="Imprensa">Imprensa</option>
-                  <option value="Sugestões">Sugestões</option>
-                </select>
-              </div>
-
-              <div>
-                <label for="contact-message" class="block text-xs font-semibold text-lumina-navy mb-2">Mensagem</label>
-                <textarea id="contact-message" rows="4" required placeholder="Como podemos ajudar você?" class="w-full px-4 py-3 rounded-xl bg-white border border-slate-200 text-sm text-lumina-navy focus:outline-none focus:ring-2 focus:ring-lumina-blue/40 resize-none"></textarea>
-              </div>
-
-              <div id="contact-error" class="hidden text-xs font-medium text-rose-500 bg-rose-500/10 border border-rose-500/20 px-4 py-2.5 rounded-xl">
-                Por favor, preencha todos os campos com um e-mail válido.
-              </div>
-
-              <div id="contact-success" class="hidden text-xs font-semibold text-emerald-600 bg-emerald-500/10 border border-emerald-500/20 px-4 py-3 rounded-xl flex items-center gap-2">
-                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
-                <span>Mensagem enviada com sucesso! Entraremos em contato em breve.</span>
-              </div>
-
-              <button type="submit" class="w-full bg-lumina-gradient text-white font-semibold py-3.5 px-6 rounded-full shadow-sm hover:opacity-95 transition-all">
-                Enviar Mensagem
-              </button>
-            </form>
+          <div class="security-item">
+            <h3 style="font-size:20px;">Domínios bloqueados para leitura da IA</h3>
+            <p style="margin-top:8px;opacity:0.72;font-size:15px;">
+              Bancos e cofres de senha já vêm protegidos por padrão, e você pode adicionar qualquer site à lista.
+            </p>
+          </div>
+          <div class="security-item">
+            <h3 style="font-size:20px;">Perfis realmente isolados</h3>
+            <p style="margin-top:8px;opacity:0.72;font-size:15px;">
+              Alterne entre Trabalho e Pessoal com sessões, cookies, histórico e favoritos separados.
+            </p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 6. SEÇÃO DE DOWNLOADS -->
-    <section id="download" class="py-20 sm:py-28 px-5 sm:px-8 bg-white">
-      <div class="max-w-6xl mx-auto">
-        <div class="text-center max-w-2xl mx-auto mb-14 reveal">
-          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-lumina-bg border border-slate-200 text-xs font-semibold text-lumina-navy mb-4">
-            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-            <span id="download-version-badge">Última versão no GitHub Releases • Gratuito para usar</span>
-          </div>
-          <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-lumina-navy">
-            Baixe o Lumina agora
+    <!-- CENA 5: EVOLUÇÃO VIVA (changelog por dia) + FAQ -->
+    <section id="atualizacoes" class="changelog-section" data-fx-fundo="#FAF9F5" data-fx-tinta="#1C1B18">
+      <div class="container">
+        <div data-fx="subir">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> Evolução Contínua</div>
+          <h2 style="font-size:clamp(28px, 3.6vw, 44px);margin-top:10px;">
+            Atualizações agrupadas por dia
           </h2>
-          <p class="mt-4 text-lumina-slate">
-            Escolha o seu sistema operacional e experimente uma nova forma de navegar na web.
+          <p style="color:var(--ink-muted);max-width:56ch;margin-top:12px;">
+            Cada nova função ou melhoria publicada no código atualiza esta lista automaticamente. Clique em um dia para ver quais ferramentas evoluíram.
           </p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
-          <!-- Windows Card -->
-          <div class="reveal border-lumina-gradient p-8 shadow-[0_14px_45px_-20px_rgba(59,130,246,0.22)] flex flex-col justify-between">
-            <div>
-              <div class="flex items-center justify-between mb-6">
-                <div class="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center text-lumina-blue">
-                  <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801" />
-                  </svg>
-                </div>
-                <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-blue-50 text-lumina-blue">Disponível</span>
-              </div>
-              <h3 class="font-display font-bold text-xl text-lumina-navy">Windows</h3>
-              <p class="mt-1.5 text-sm text-lumina-slate">Windows 10 ou 11 (64-bit) • Instalador .exe com atualização automática</p>
-            </div>
-            <button type="button" onclick="downloadLatestWindows()" class="mt-8 w-full bg-lumina-gradient text-white font-semibold py-3.5 px-5 rounded-full shadow-sm hover:opacity-95 transition-all">
-              Baixar para Windows
+        <div class="changelog-filters">
+          <button type="button" data-filter="todos" class="changelog-filter filter-pill is-active">Todos</button>
+          <button type="button" data-filter="novo" class="changelog-filter filter-pill">Novo</button>
+          <button type="button" data-filter="melhoria" class="changelog-filter filter-pill">Melhoria</button>
+          <button type="button" data-filter="seguranca" class="changelog-filter filter-pill">Segurança</button>
+        </div>
+
+        <div id="changelog-timeline" class="changelog-list">
+          <div style="color:var(--ink-muted);font-size:14px;">Carregando atualizações...</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="faq-section">
+      <div class="container" style="max-width:860px;">
+        <h2 style="font-size:clamp(26px, 3vw, 38px);" data-fx="subir">Perguntas Frequentes</h2>
+
+        <div class="faq-list">
+          <div class="faq-item">
+            <button type="button" class="faq-trigger">
+              <span>Como funciona a navegação dupla com IA?</span>
+              <span>+</span>
             </button>
+            <div class="faq-body">
+              Você navega normalmente nas páginas à esquerda enquanto o painel lateral conversa com a IA sobre a aba ativa ou sobre outras abas mencionadas com @, entregando resumos e comparações estruturadas.
+            </div>
           </div>
 
-          <!-- macOS Card -->
-          <div class="reveal bg-lumina-bg p-8 rounded-3xl border border-slate-200/80 hover:border-slate-300 transition-all flex flex-col justify-between">
-            <div>
-              <div class="flex items-center justify-between mb-6">
-                <div class="w-12 h-12 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-lumina-navy">
-                  <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.79-.96 2.84 1.04.08 2.08-.52 2.72-1.3z" />
-                  </svg>
-                </div>
-                <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white border border-slate-200 text-lumina-slate">Em breve</span>
-              </div>
-              <h3 class="font-display font-bold text-xl text-lumina-navy">macOS</h3>
-              <p class="mt-1.5 text-sm text-lumina-slate">Apple Silicon (M1–M4) &amp; Intel • .dmg</p>
+          <div class="faq-item">
+            <button type="button" class="faq-trigger">
+              <span>O que é o Favorito <span class="sub-muted">by BookmarkPro</span>?</span>
+              <span>+</span>
+            </button>
+            <div class="faq-body">
+              É o gerenciador de favoritos nativo do Lumina, com organização em pastas por perfil, detecção de links quebrados e importação/exportação em 1 clique.
             </div>
-            <a href="https://github.com/pedrinhomt-cmd/Lumina/releases" target="_blank" rel="noopener noreferrer" class="mt-8 w-full text-center bg-lumina-navy text-white font-semibold py-3.5 px-5 rounded-full hover:bg-lumina-navy/90 transition-all">
-              Ver Releases no GitHub
-            </a>
           </div>
 
-          <!-- Linux Card -->
-          <div class="reveal bg-lumina-bg p-8 rounded-3xl border border-slate-200/80 hover:border-slate-300 transition-all flex flex-col justify-between">
-            <div>
-              <div class="flex items-center justify-between mb-6">
-                <div class="w-12 h-12 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-lumina-navy">
-                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                  </svg>
-                </div>
-                <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white border border-slate-200 text-lumina-slate">Em breve</span>
-              </div>
-              <h3 class="font-display font-bold text-xl text-lumina-navy">Linux</h3>
-              <p class="mt-1.5 text-sm text-lumina-slate">Ubuntu, Debian, Fedora • .AppImage / .deb</p>
+          <div class="faq-item">
+            <button type="button" class="faq-trigger">
+              <span>Como o Lumina recebe atualizações?</span>
+              <span>+</span>
+            </button>
+            <div class="faq-body">
+              A versão instalada no Windows verifica o GitHub Releases automaticamente, baixa as novidades em segundo plano e instala ao reiniciar ou pelo botão Atualizar.
             </div>
-            <a href="https://github.com/pedrinhomt-cmd/Lumina/releases" target="_blank" rel="noopener noreferrer" class="mt-8 w-full text-center bg-lumina-navy text-white font-semibold py-3.5 px-5 rounded-full hover:bg-lumina-navy/90 transition-all">
-              Ver Releases no GitHub
-            </a>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CENA 6: FECHAMENTO & DOWNLOAD -->
+    <section id="download" class="download-section">
+      <div class="container download-box">
+        <div data-fx="subir">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> <span id="download-version-badge">Instalador Windows (NSIS)</span></div>
+          <h2 style="font-size:clamp(30px, 4vw, 48px);margin-top:12px;line-height:1.08;">
+            Baixe o Lumina e navegue junto com seus agentes.
+          </h2>
+          <p style="color:var(--ink-muted);margin-top:14px;max-width:50ch;">
+            Gratuito para Windows 10 e 11 (64-bit), com atualização automática integrada.
+          </p>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:12px;align-items:flex-start;" data-fx="subir" data-fx-atraso="120">
+          <button type="button" onclick="downloadLatestWindows()" class="btn-accent" style="width:100%;max-width:340px;">
+            Baixar Lumina para Windows (.exe)
+          </button>
+          <button type="button" id="download-open-feedback" class="btn-ghost" style="width:100%;max-width:340px;">
+            Sugerir uma nova ferramenta
+          </button>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- 7. FOOTER -->
-  <footer class="bg-lumina-bg border-t border-slate-200/70 pt-14 pb-10 px-5 sm:px-8">
-    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-8 pb-10 border-b border-slate-200/70">
-      <a href="#topo" class="flex items-center gap-3">
-        <svg class="w-9 h-9" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="50" cy="50" r="43" stroke="url(#luminaGrad)" stroke-width="8.5" />
-          <path d="M31 28 C38 28 41 33 41 40 L41 55 C41 60 44 62 49 62 L57 62 C61 62 63 65 63 69 C63 71 61 72 58 72 L42 72 C33 72 29 66 29 57 L29 31 C29 29 30 28 31 28 Z" fill="url(#luminaGrad)" />
-          <path d="M65 25 C66.2 33 68 35 76 36 C68 37 66.2 39 65 47 C63.8 39 62 37 54 36 C62 35 63.8 33 65 25 Z" fill="url(#luminaGrad)" />
-        </svg>
-        <div class="flex flex-col leading-none">
-          <span class="font-display font-extrabold text-lg tracking-[0.12em] text-lumina-navy">LUMINA</span>
-          <span class="text-[9px] font-semibold tracking-[0.26em] text-lumina-slate mt-1">NAVEGADOR IA</span>
-        </div>
+  <footer class="site-footer">
+    <div class="container" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;">
+      <span>© 2026 Lumina Navegador IA</span>
+      <a href="https://github.com/pedrinhomt-cmd/Lumina" target="_blank" rel="noopener noreferrer" style="color:inherit;">
+        github.com/pedrinhomt-cmd/Lumina
       </a>
-
-      <div class="flex flex-wrap gap-6 text-sm font-medium text-lumina-slate">
-        <a href="#recursos" class="hover:text-lumina-navy transition-colors">Recursos</a>
-        <a href="#como-funciona" class="hover:text-lumina-navy transition-colors">Como Funciona</a>
-        <a href="#atualizacoes" class="hover:text-lumina-navy transition-colors">Atualizações</a>
-        <a href="#faq" class="hover:text-lumina-navy transition-colors">FAQ</a>
-        <a href="#contato" class="hover:text-lumina-navy transition-colors">Contato</a>
-        <a href="#download" class="hover:text-lumina-navy transition-colors">Download</a>
-      </div>
-
-      <div class="flex items-center gap-3">
-        <a href="https://github.com/pedrinhomt-cmd/Lumina" target="_blank" rel="noopener noreferrer" aria-label="GitHub" class="w-9 h-9 rounded-full bg-white border border-slate-200 flex items-center justify-center text-lumina-slate hover:text-lumina-navy hover:border-slate-300 transition-colors">
-          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
-        </a>
-      </div>
-    </div>
-
-    <div class="max-w-7xl mx-auto pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-lumina-slate">
-      <p>© 2026 Lumina Navegador IA. Todos os direitos reservados.</p>
-      <p>Feito para a era da inteligência artificial.</p>
     </div>
   </footer>
 
-  <!-- FLOATING FEEDBACK BUTTON -->
-  <button id="open-feedback-btn" type="button" class="fixed bottom-5 right-5 z-40 flex items-center gap-2 px-4 py-2.5 rounded-full bg-lumina-gradient text-white text-xs font-semibold shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all" aria-label="Sugerir melhoria ou enviar feedback">
-    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-      <path stroke-linecap="round" stroke-linejoin="round" d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z" />
-    </svg>
+  <!-- BOTÃO FLUTUANTE DE SUGESTÃO -->
+  <button id="open-feedback-btn" type="button" class="floating-feedback-btn" aria-label="Sugerir melhoria ou nova ferramenta">
     <span>Sugerir melhoria</span>
   </button>
 
-  <!-- FEEDBACK / SUGGESTION MODAL -->
-  <div id="feedback-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-lumina-navy/40 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="feedback-modal-title">
-    <div class="bg-white rounded-3xl max-w-md w-full p-7 shadow-2xl border border-slate-100 relative">
-      <button id="close-feedback-btn" type="button" class="absolute top-5 right-5 p-2 rounded-full text-slate-400 hover:text-lumina-navy hover:bg-slate-100 transition-colors" aria-label="Fechar caixa de sugestões">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
-      </button>
+  <!-- MODAL DE SUGESTÕES & FEEDBACK -->
+  <div id="feedback-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="feedback-modal-title">
+    <div class="modal-card">
+      <button id="close-feedback-btn" type="button" class="modal-close" aria-label="Fechar">✕</button>
+      <h3 id="feedback-modal-title" style="font-size:20px;">Sugestões &amp; Feedback</h3>
+      <p style="font-size:13px;color:var(--ink-muted);margin-top:4px;">
+        Sugira novas funções ou melhorias em qualquer ferramenta do Lumina.
+      </p>
 
-      <h3 id="feedback-modal-title" class="font-display font-bold text-xl text-lumina-navy">Sugestões &amp; Feedback</h3>
-      <p class="mt-1.5 text-xs text-lumina-slate">Sugira novas funções ou melhorias para alguma ferramenta do Lumina.</p>
-
-      <form id="feedback-modal-form" class="mt-5 space-y-4">
+      <form id="feedback-modal-form" style="margin-top:18px;display:flex;flex-direction:column;gap:14px;">
         <div>
-          <label for="fb-type" class="block text-xs font-semibold text-lumina-navy mb-1.5">Tipo</label>
-          <select id="fb-type" class="w-full px-3.5 py-2.5 rounded-xl bg-lumina-bg border border-slate-200 text-xs text-lumina-navy focus:outline-none focus:ring-2 focus:ring-lumina-blue/40">
+          <label for="fb-type" class="field-label">Tipo</label>
+          <select id="fb-type" class="field-input">
             <option value="feature">Nova função</option>
             <option value="improvement">Melhoria em ferramenta</option>
             <option value="feedback">Feedback / Bug</option>
@@ -1003,114 +1112,161 @@
         </div>
 
         <div>
-          <label for="fb-area" class="block text-xs font-semibold text-lumina-navy mb-1.5">Ferramenta / Área</label>
-          <select id="fb-area" class="w-full px-3.5 py-2.5 rounded-xl bg-lumina-bg border border-slate-200 text-xs text-lumina-navy focus:outline-none focus:ring-2 focus:ring-lumina-blue/40">
+          <label for="fb-area" class="field-label">Ferramenta / Área</label>
+          <select id="fb-area" class="field-input">
             <option value="Geral">Geral</option>
-            <option value="IA / Painel Lateral">IA / Painel Lateral</option>
-            <option value="Tradutor (Alt+T)">Tradutor (Alt+T)</option>
-            <option value="Favorito by BookmarkPro">Favorito by BookmarkPro</option>
-            <option value="Abas / Interface">Abas / Interface</option>
           </select>
         </div>
 
         <div>
-          <label for="fb-message" class="block text-xs font-semibold text-lumina-navy mb-1.5">Sua sugestão</label>
-          <textarea id="fb-message" rows="4" required placeholder="Descreva a nova função ou melhoria que você gostaria de ver..." class="w-full px-3.5 py-2.5 rounded-xl bg-lumina-bg border border-slate-200 text-xs text-lumina-navy focus:outline-none focus:ring-2 focus:ring-lumina-blue/40 resize-none"></textarea>
+          <label for="fb-message" class="field-label">Sua sugestão</label>
+          <textarea id="fb-message" rows="4" required placeholder="Descreva a nova função ou melhoria..." class="field-input" style="resize:none;"></textarea>
         </div>
 
         <div>
-          <label for="fb-email" class="block text-xs font-semibold text-lumina-navy mb-1.5">E-mail <span class="font-normal text-lumina-slate">(opcional)</span></label>
-          <input id="fb-email" type="email" placeholder="voce@exemplo.com" class="w-full px-3.5 py-2.5 rounded-xl bg-lumina-bg border border-slate-200 text-xs text-lumina-navy focus:outline-none focus:ring-2 focus:ring-lumina-blue/40" />
+          <label for="fb-email" class="field-label">E-mail <span style="font-weight:400;opacity:0.65;">(opcional)</span></label>
+          <input id="fb-email" type="email" placeholder="voce@exemplo.com" class="field-input" />
         </div>
 
-        <div id="fb-status" class="hidden text-xs font-medium px-3.5 py-2.5 rounded-xl"></div>
+        <div id="fb-status" class="hidden" style="font-size:13px;padding:10px 12px;border-radius:12px;"></div>
 
-        <div class="flex justify-end gap-2 pt-1">
-          <button type="button" id="cancel-feedback-btn" class="px-4 py-2.5 rounded-full text-xs font-semibold text-lumina-slate hover:bg-slate-100 transition-colors">
-            Cancelar
-          </button>
-          <button type="submit" id="submit-feedback-btn" class="px-5 py-2.5 rounded-full text-xs font-semibold bg-lumina-gradient text-white shadow-sm hover:opacity-95 transition-all">
-            Enviar sugestão
-          </button>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:4px;">
+          <button type="button" id="cancel-feedback-btn" class="btn-ghost" style="padding:10px 18px;font-size:13px;">Cancelar</button>
+          <button type="submit" id="submit-feedback-btn" class="btn-primary" style="padding:10px 20px;font-size:13px;">Enviar sugestão</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- DOWNLOAD MODAL -->
-  <div id="download-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-lumina-navy/40 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <div class="bg-white rounded-3xl max-w-md w-full p-7 shadow-2xl border border-slate-100 relative">
-      <button id="close-modal-btn" type="button" class="absolute top-5 right-5 p-2 rounded-full text-slate-400 hover:text-lumina-navy hover:bg-slate-100 transition-colors" aria-label="Fechar modal">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
-      </button>
-
-      <div class="w-12 h-12 rounded-2xl bg-lumina-gradient flex items-center justify-center text-white mb-5">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" /></svg>
-      </div>
-
-      <h3 id="modal-title" class="font-display font-bold text-xl text-lumina-navy">Download iniciado!</h3>
-      <p id="modal-desc" class="mt-2 text-sm text-lumina-slate leading-relaxed">
+  <!-- MODAL DE DOWNLOAD -->
+  <div id="download-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <button id="close-modal-btn" type="button" class="modal-close" aria-label="Fechar">✕</button>
+      <h3 id="modal-title" style="font-size:20px;">Download iniciado!</h3>
+      <p id="modal-desc" style="font-size:14px;color:var(--ink-muted);margin-top:6px;">
         Preparando o instalador oficial do Lumina para Windows.
       </p>
-
-      <div class="mt-5 p-3.5 rounded-2xl bg-lumina-bg border border-slate-200/70">
-        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Arquivo</div>
-        <div id="modal-filename" class="text-sm font-semibold text-lumina-navy mt-0.5 truncate">Lumina-Setup.exe</div>
+      <div style="margin-top:16px;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--border);font-size:13px;">
+        <div style="font-size:11px;text-transform:uppercase;opacity:0.65;">Arquivo</div>
+        <div id="modal-filename" style="font-weight:600;margin-top:2px;">Lumina-Setup.exe</div>
       </div>
-
-      <div class="mt-5">
-        <div class="text-xs font-bold text-lumina-navy mb-2">Instruções rápidas:</div>
-        <ol class="text-xs text-lumina-slate space-y-1.5 list-decimal list-inside">
-          <li>Aguarde a conclusão do download do arquivo acima.</li>
-          <li>Execute o instalador e siga as etapas na tela.</li>
-          <li>Abra o Lumina e configure sua chave Gemini nas Configurações.</li>
-        </ol>
-      </div>
-
-      <div class="mt-6 flex items-center gap-3">
-        <a id="modal-direct-link" href="https://github.com/pedrinhomt-cmd/Lumina/releases/latest" target="_blank" rel="noopener noreferrer" class="flex-1 text-center bg-lumina-gradient text-white font-semibold py-3 rounded-full text-sm hover:opacity-95 transition-all">
+      <div style="display:flex;gap:10px;margin-top:20px;">
+        <a id="modal-direct-link" href="https://github.com/pedrinhomt-cmd/Lumina/releases/latest" target="_blank" rel="noopener noreferrer" class="btn-accent" style="flex:1;padding:11px 16px;font-size:13px;">
           Baixar Novamente
         </a>
-        <button type="button" onclick="closeModal()" class="px-5 bg-lumina-navy text-white font-semibold py-3 rounded-full text-sm hover:bg-lumina-navy/90 transition-all">
+        <button type="button" onclick="closeModal()" class="btn-primary" style="padding:11px 18px;font-size:13px;">
           Fechar
         </button>
       </div>
     </div>
   </div>
 
-  <!-- JAVASCRIPT -->
   <script>
-    // Theme Toggle (Light / Dark Mode with localStorage)
-    const rootEl = document.documentElement;
-    const themeButtons = document.querySelectorAll('.theme-toggle');
-
-    function applyTheme(theme) {
-      if (theme === 'dark') {
-        rootEl.setAttribute('data-theme', 'dark');
-      } else {
-        rootEl.removeAttribute('data-theme');
+    // Movimento-assinatura: Navegação Dupla sincronizada ao --progresso do pico
+    const PEAK_STEPS = {
+      1: {
+        url: 'https://docs.exemplo.dev/api/agents',
+        badge: 'IA Ativa',
+        kicker: 'Documentação Técnica',
+        title: 'Autonomous Agents & Context Protocol',
+        body: 'Página carregada diretamente na janela do navegador. O Lumina lê a estrutura real da aba respeitando os domínios permitidos.',
+        tag1: 'Aba: Pesquisa',
+        tag2: 'Perfil: Trabalho',
+        prompt: '/resumir extraia os 3 requisitos principais desta página',
+        resultHtml: `
+          <div style="font-weight:600;margin-bottom:8px;">Resultado estruturado (3 requisitos):</div>
+          <div class="ai-table-row"><span>1. Contexto isolado</span><strong>Por perfil</strong></div>
+          <div class="ai-table-row"><span>2. Domínios bloqueados</span><strong>Protegido</strong></div>
+          <div class="ai-table-row"><span>3. Resposta em streaming</span><strong>Tempo real</strong></div>
+        `
+      },
+      2: {
+        url: 'https://news.ycombinator.com/',
+        badge: 'PT-BR (Alt+T)',
+        kicker: 'Tradutor Nativo ao Vivo',
+        title: 'Notícias de Tecnologia traduzidas na hora',
+        body: 'Com um toque em Alt+T, o DOM visível é traduzido para Português (Brasil) preservando o layout, links e botões originais do site.',
+        tag1: 'Idioma: EN → PT-BR',
+        tag2: 'Restauração instantânea',
+        prompt: '/pontos-chave o que há de mais relevante hoje?',
+        resultHtml: `
+          <div style="font-weight:600;margin-bottom:8px;">Destaques traduzidos da página:</div>
+          <div class="ai-table-row"><span>Agentes locais em desktop</span><strong>+42% foco</strong></div>
+          <div class="ai-table-row"><span>Tradução sem custo de API</span><strong>Integrada</strong></div>
+          <div class="ai-table-row"><span>Favoritos organizados</span><strong>BookmarkPro</strong></div>
+        `
+      },
+      3: {
+        url: 'lumina://compare/@Trabalho',
+        badge: 'Agente @',
+        kicker: 'Comparação Multi-Abas',
+        title: 'Cruzando dados de 3 abas abertas',
+        body: 'Você menciona outras abas com @ e o agente estrutura prós, contras e recomendação em segundos, sem alternar janelas.',
+        tag1: '3 abas conectadas',
+        tag2: 'Tabela comparativa',
+        prompt: '/comparar @Aba-1 @Aba-2 @Aba-3 qual opção vale mais?',
+        resultHtml: `
+          <div style="font-weight:600;margin-bottom:8px;">Comparativo estruturado pelo Agente:</div>
+          <div class="ai-table-row"><span>Velocidade</span><strong>Lumina Nativo</strong></div>
+          <div class="ai-table-row"><span>Privacidade (DPAPI)</span><strong>100% Local</strong></div>
+          <div class="ai-table-row"><span>Recomendação</span><strong>Pronto p/ uso</strong></div>
+        `
       }
-      document.querySelectorAll('.theme-icon-sun').forEach((el) => {
-        el.classList.toggle('hidden', theme !== 'dark');
+    };
+
+    const peakSection = document.getElementById('pico');
+    const peakButtons = document.querySelectorAll('[data-peak-step]');
+    let manualPeakLock = null;
+    let currentPeakStep = 0;
+
+    function renderPeakStep(stepNum) {
+      if (currentPeakStep === stepNum) return;
+      currentPeakStep = stepNum;
+      const data = PEAK_STEPS[stepNum] || PEAK_STEPS[1];
+
+      document.getElementById('peak-url').textContent = data.url;
+      document.getElementById('peak-chrome-badge').textContent = data.badge;
+      document.getElementById('peak-web-kicker').textContent = data.kicker;
+      document.getElementById('peak-web-title').textContent = data.title;
+      document.getElementById('peak-web-body').textContent = data.body;
+      document.getElementById('peak-web-tag1').textContent = data.tag1;
+      document.getElementById('peak-web-tag2').textContent = data.tag2;
+      document.getElementById('peak-ai-prompt').textContent = data.prompt;
+      document.getElementById('peak-ai-result').innerHTML = data.resultHtml;
+      document.getElementById('peak-progress-label').textContent = `Etapa ${stepNum} de 3`;
+
+      peakButtons.forEach((b) => {
+        b.classList.toggle('is-active', Number(b.getAttribute('data-peak-step')) === stepNum);
       });
-      document.querySelectorAll('.theme-icon-moon').forEach((el) => {
-        el.classList.toggle('hidden', theme === 'dark');
-      });
-      try {
-        localStorage.setItem('lumina-theme', theme);
-      } catch (err) {}
     }
 
-    let savedTheme = 'light';
-    try {
-      savedTheme = localStorage.getItem('lumina-theme') || 'light';
-    } catch (err) {}
-    applyTheme(savedTheme);
+    renderPeakStep(1);
 
-    themeButtons.forEach((btn) => {
+    peakButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
-        const nextTheme = rootEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-        applyTheme(nextTheme);
+        const step = Number(btn.getAttribute('data-peak-step'));
+        manualPeakLock = Date.now() + 3500;
+        renderPeakStep(step);
+      });
+    });
+
+    function syncPeakWithScroll() {
+      if (peakSection && (!manualPeakLock || Date.now() > manualPeakLock)) {
+        const prog = parseFloat(getComputedStyle(peakSection).getPropertyValue('--progresso')) || 0;
+        const step = prog < 0.34 ? 1 : prog < 0.68 ? 2 : 3;
+        renderPeakStep(step);
+      }
+      requestAnimationFrame(syncPeakWithScroll);
+    }
+    requestAnimationFrame(syncPeakWithScroll);
+
+    // FAQ Accordion
+    document.querySelectorAll('.faq-trigger').forEach((trigger) => {
+      trigger.addEventListener('click', () => {
+        const item = trigger.closest('.faq-item');
+        const wasOpen = item.classList.contains('is-open');
+        document.querySelectorAll('.faq-item').forEach((i) => i.classList.remove('is-open'));
+        if (!wasOpen) item.classList.add('is-open');
       });
     });
 
@@ -1120,9 +1276,9 @@
     let activeChangelogFilter = 'todos';
 
     const CATEGORY_BADGES = {
-      novo: '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-cyan-500/15 text-cyan-600">Novo</span>',
-      melhoria: '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-500/15 text-blue-500">Melhoria</span>',
-      seguranca: '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-500/15 text-purple-500">Segurança</span>'
+      novo: '<span class="pill-gold">Novo</span>',
+      melhoria: '<span class="tool-chip">Melhoria</span>',
+      seguranca: '<span class="tool-chip">Segurança</span>'
     };
 
     function escapeHtml(str) {
@@ -1136,72 +1292,58 @@
     function applyChangelogFilter() {
       document.querySelectorAll('.changelog-item').forEach((item) => {
         const cats = item.getAttribute('data-categories') || '';
-        if (activeChangelogFilter === 'todos' || cats.includes(activeChangelogFilter)) {
-          item.classList.remove('hidden');
-        } else {
-          item.classList.add('hidden');
-        }
+        item.classList.toggle('hidden', activeChangelogFilter !== 'todos' && !cats.includes(activeChangelogFilter));
       });
     }
 
     function renderChangelogDays(days) {
       if (!changelogTimeline) return;
       if (!Array.isArray(days) || days.length === 0) {
-        changelogTimeline.innerHTML = '<div class="pl-8 sm:pl-10 text-sm text-lumina-slate">Nenhuma atualização registrada ainda.</div>';
+        changelogTimeline.innerHTML = '<div style="color:var(--ink-muted);font-size:14px;">Nenhuma atualização registrada ainda.</div>';
         return;
       }
 
       changelogTimeline.innerHTML = days
-        .map((day, idx) => {
+        .map((day) => {
           const cats = (day.categories || []).join(' ');
           const badgesHtml = (day.categories || []).map((c) => CATEGORY_BADGES[c] || '').join('');
-          const toolsHtml = (day.tools || [])
-            .map((t) => `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-white border border-slate-200 text-lumina-navy">${escapeHtml(t)}</span>`)
-            .join('');
+          const toolsHtml = (day.tools || []).map((t) => `<span class="tool-chip">${escapeHtml(t)}</span>`).join('');
           const versionsText = day.versions && day.versions.length > 0 ? day.versions.join(', ') : '';
           const itemsHtml = (day.items || [])
             .map(
               (it) => `
-                <li class="flex items-start justify-between gap-3 py-2 border-t border-slate-200/60 first:border-t-0">
+                <li>
                   <div>
-                    <span class="text-xs font-semibold text-lumina-navy">${escapeHtml(it.title)}</span>
-                    <div class="mt-1 flex flex-wrap gap-1.5">
-                      ${(it.tools || []).map((t) => `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-500/10 text-lumina-blue">${escapeHtml(t)}</span>`).join('')}
+                    <strong>${escapeHtml(it.title)}</strong>
+                    <div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:6px;">
+                      ${(it.tools || []).map((t) => `<span class="tool-chip" style="font-size:11px;">${escapeHtml(t)}</span>`).join('')}
                     </div>
                   </div>
-                  <span class="text-[10px] font-mono text-lumina-slate shrink-0">${escapeHtml(it.hash)}</span>
+                  <span style="font-family:monospace;font-size:12px;opacity:0.6;">${escapeHtml(it.hash)}</span>
                 </li>`
             )
             .join('');
 
           return `
-            <article class="changelog-item relative pl-8 sm:pl-10" data-categories="${escapeHtml(cats)}">
-              <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full ${idx === 0 ? 'bg-lumina-gradient' : 'bg-lumina-blue'} ring-4 ring-white"></span>
-              <div class="bg-lumina-bg border border-slate-200/80 rounded-3xl p-6 sm:p-7">
-                <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
-                  <div class="flex flex-wrap items-center gap-2.5">
-                    <span class="font-display font-extrabold text-base sm:text-lg text-lumina-navy">${escapeHtml(day.dateLabel)}</span>
-                    ${badgesHtml}
-                  </div>
-                  <div class="flex items-center gap-2">
-                    ${versionsText ? `<span class="text-xs font-semibold text-lumina-blue">${escapeHtml(versionsText)}</span>` : ''}
-                    <span class="text-xs font-medium text-lumina-slate">${day.count} ${day.count === 1 ? 'atualização' : 'atualizações'}</span>
-                  </div>
+            <article class="changelog-item day-card" data-categories="${escapeHtml(cats)}">
+              <div class="day-card-top">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+                  <h3 style="font-size:20px;">${escapeHtml(day.dateLabel)}</h3>
+                  ${badgesHtml}
                 </div>
-
-                <div class="flex flex-wrap items-center gap-1.5 mb-4">
-                  <span class="text-xs font-semibold text-lumina-slate mr-1">Ferramentas atualizadas:</span>
-                  ${toolsHtml}
+                <div style="display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink-muted);">
+                  ${versionsText ? `<strong style="color:var(--accent-ink);">${escapeHtml(versionsText)}</strong>` : ''}
+                  <span>${day.count} ${day.count === 1 ? 'atualização' : 'atualizações'}</span>
                 </div>
-
-                <button type="button" class="toggle-day-details text-xs font-semibold text-lumina-blue hover:underline flex items-center gap-1.5" aria-expanded="false">
-                  <span>Ver detalhes das ferramentas atualizadas (${day.count})</span>
-                </button>
-
-                <ul class="day-details hidden mt-3 pt-2 text-sm text-lumina-slate">
-                  ${itemsHtml}
-                </ul>
               </div>
+
+              <div class="day-badges">${toolsHtml}</div>
+
+              <button type="button" class="toggle-day-details" style="margin-top:16px;background:none;border:none;padding:0;color:var(--accent-ink);font-size:13px;font-weight:600;cursor:pointer;" aria-expanded="false">
+                <span>Ver detalhes das ferramentas atualizadas (${day.count})</span>
+              </button>
+
+              <ul class="day-details hidden">${itemsHtml}</ul>
             </article>`;
         })
         .join('');
@@ -1212,9 +1354,10 @@
           const list = card.querySelector('.day-details');
           const isHidden = list.classList.toggle('hidden');
           btn.setAttribute('aria-expanded', String(!isHidden));
-          btn.querySelector('span').textContent = isHidden
-            ? btn.querySelector('span').textContent.replace('Ocultar', 'Ver')
-            : btn.querySelector('span').textContent.replace('Ver', 'Ocultar');
+          const label = btn.querySelector('span');
+          label.textContent = isHidden
+            ? label.textContent.replace('Ocultar', 'Ver')
+            : label.textContent.replace('Ver', 'Ocultar');
         });
       });
 
@@ -1242,103 +1385,10 @@
     changelogFilters.forEach((btn) => {
       btn.addEventListener('click', () => {
         activeChangelogFilter = btn.getAttribute('data-filter') || 'todos';
-        changelogFilters.forEach((b) => {
-          b.classList.remove('bg-lumina-gradient', 'text-white', 'shadow-sm');
-          b.classList.add('bg-lumina-bg', 'text-lumina-slate', 'border', 'border-slate-200');
-        });
-        btn.classList.add('bg-lumina-gradient', 'text-white', 'shadow-sm');
-        btn.classList.remove('bg-lumina-bg', 'text-lumina-slate', 'border', 'border-slate-200');
+        changelogFilters.forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
         applyChangelogFilter();
       });
-    });
-
-    // FAQ Accordion
-    document.querySelectorAll('.faq-trigger').forEach((trigger) => {
-      trigger.addEventListener('click', () => {
-        const item = trigger.closest('.faq-item');
-        const wasOpen = item.classList.contains('open');
-        document.querySelectorAll('.faq-item').forEach((i) => i.classList.remove('open'));
-        if (!wasOpen) item.classList.add('open');
-      });
-    });
-
-    // Contact Form Validation & Animated Feedback
-    const contactForm = document.getElementById('contact-form');
-    const contactError = document.getElementById('contact-error');
-    const contactSuccess = document.getElementById('contact-success');
-
-    contactForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const name = document.getElementById('contact-name').value.trim();
-      const email = document.getElementById('contact-email').value.trim();
-      const message = document.getElementById('contact-message').value.trim();
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-      if (!name || !emailRegex.test(email) || !message) {
-        contactError.classList.remove('hidden');
-        contactSuccess.classList.add('hidden');
-        return;
-      }
-
-      contactError.classList.add('hidden');
-      contactSuccess.classList.remove('hidden');
-      contactForm.reset();
-    });
-
-    // Mobile Menu Toggle
-    const menuBtn = document.getElementById('mobile-menu-btn');
-    const mobileMenu = document.getElementById('mobile-menu');
-    const iconOpen = document.getElementById('icon-menu-open');
-    const iconClose = document.getElementById('icon-menu-close');
-
-    menuBtn.addEventListener('click', () => {
-      const isHidden = mobileMenu.classList.toggle('hidden');
-      iconOpen.classList.toggle('hidden', !isHidden);
-      iconClose.classList.toggle('hidden', isHidden);
-      menuBtn.setAttribute('aria-expanded', String(!isHidden));
-    });
-
-    document.querySelectorAll('.mobile-link').forEach((link) => {
-      link.addEventListener('click', () => {
-        mobileMenu.classList.add('hidden');
-        iconOpen.classList.remove('hidden');
-        iconClose.classList.add('hidden');
-        menuBtn.setAttribute('aria-expanded', 'false');
-      });
-    });
-
-    // Interactive Demo Tabs ("Como Funciona")
-    const tabs = document.querySelectorAll('.demo-tab');
-    const panels = document.querySelectorAll('.tab-panel');
-
-    tabs.forEach((tab) => {
-      tab.addEventListener('click', () => {
-        const target = tab.getAttribute('data-tab');
-
-        tabs.forEach((t) => {
-          t.classList.remove('bg-lumina-gradient', 'text-white', 'shadow-sm');
-          t.classList.add('bg-lumina-bg', 'text-lumina-slate', 'border', 'border-slate-200/70');
-        });
-        tab.classList.add('bg-lumina-gradient', 'text-white', 'shadow-sm');
-        tab.classList.remove('bg-lumina-bg', 'text-lumina-slate', 'border', 'border-slate-200/70');
-
-        panels.forEach((p) => p.classList.add('hidden'));
-        const activePanel = document.getElementById(`tab-${target}`);
-        if (activePanel) activePanel.classList.remove('hidden');
-      });
-    });
-
-    // Mini interactive AI input in Hero Mockup
-    const heroForm = document.getElementById('hero-ai-form');
-    const heroInput = document.getElementById('hero-ai-input');
-    const heroResponse = document.getElementById('hero-ai-response');
-
-    heroForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const query = heroInput.value.trim();
-      if (!query) return;
-      heroResponse.innerHTML = `<p class="font-semibold text-lumina-navy mb-1.5">Resposta para: "${query.replace(/</g, '&lt;')}"</p><p>No navegador Lumina real, a IA analisa instantaneamente o contexto desta aba para responder à sua pergunta com fontes verificáveis e zero distrações.</p>`;
-      heroInput.value = '';
     });
 
     // Real GitHub Releases Download Logic
@@ -1364,10 +1414,10 @@
           const heroBadge = document.getElementById('hero-version-badge');
           const dlBadge = document.getElementById('download-version-badge');
           if (heroBadge && cachedWindowsAsset.version) {
-            heroBadge.textContent = `Versão ${cachedWindowsAsset.version} Estável disponível para Windows`;
+            heroBadge.textContent = `Versão ${cachedWindowsAsset.version} disponível para Windows`;
           }
           if (dlBadge && cachedWindowsAsset.version) {
-            dlBadge.textContent = `${cachedWindowsAsset.version} Estável • Gratuito para usar`;
+            dlBadge.textContent = `${cachedWindowsAsset.version} Estável • Instalador Windows`;
           }
         }
         return cachedWindowsAsset;
@@ -1375,12 +1425,10 @@
         return null;
       }
     }
-
     fetchLatestWindowsAsset();
 
     const modal = document.getElementById('download-modal');
     const modalTitle = document.getElementById('modal-title');
-    const modalDesc = document.getElementById('modal-desc');
     const modalFilename = document.getElementById('modal-filename');
     const modalDirectLink = document.getElementById('modal-direct-link');
     const closeModalBtn = document.getElementById('close-modal-btn');
@@ -1391,12 +1439,9 @@
       const filename = asset?.name || 'Lumina-Setup.exe';
 
       modalTitle.textContent = `Baixando Lumina ${asset?.version || ''}...`.trim();
-      modalDesc.textContent = 'O download do instalador oficial para Windows 10/11 (64-bit) começou automaticamente.';
       modalFilename.textContent = filename;
       modalDirectLink.href = downloadUrl;
-
       modal.classList.remove('hidden');
-      modal.classList.add('flex');
 
       const a = document.createElement('a');
       a.href = downloadUrl;
@@ -1408,7 +1453,6 @@
 
     function closeModal() {
       modal.classList.add('hidden');
-      modal.classList.remove('flex');
     }
 
     closeModalBtn.addEventListener('click', closeModal);
@@ -1417,10 +1461,10 @@
     });
 
     // Feedback / Suggestions Modal Logic
-    // Cole aqui a URL do Formspree / Webhook quando estiver pronta:
     const FEEDBACK_WEBHOOK_URL = '';
     const feedbackModal = document.getElementById('feedback-modal');
     const openFeedbackBtn = document.getElementById('open-feedback-btn');
+    const downloadOpenFeedback = document.getElementById('download-open-feedback');
     const closeFeedbackBtn = document.getElementById('close-feedback-btn');
     const cancelFeedbackBtn = document.getElementById('cancel-feedback-btn');
     const feedbackModalForm = document.getElementById('feedback-modal-form');
@@ -1430,15 +1474,14 @@
     function openFeedbackModal() {
       fbStatus.classList.add('hidden');
       feedbackModal.classList.remove('hidden');
-      feedbackModal.classList.add('flex');
     }
 
     function closeFeedbackModal() {
       feedbackModal.classList.add('hidden');
-      feedbackModal.classList.remove('flex');
     }
 
     openFeedbackBtn.addEventListener('click', openFeedbackModal);
+    if (downloadOpenFeedback) downloadOpenFeedback.addEventListener('click', openFeedbackModal);
     closeFeedbackBtn.addEventListener('click', closeFeedbackModal);
     cancelFeedbackBtn.addEventListener('click', closeFeedbackModal);
     feedbackModal.addEventListener('click', (e) => {
@@ -1451,7 +1494,6 @@
       const area = document.getElementById('fb-area').value;
       const message = document.getElementById('fb-message').value.trim();
       const email = document.getElementById('fb-email').value.trim();
-
       if (!message) return;
 
       const payload = {
@@ -1463,11 +1505,11 @@
         createdAt: new Date().toISOString()
       };
 
-      fbStatus.classList.remove('hidden', 'bg-rose-500/10', 'text-rose-500', 'bg-emerald-500/10', 'text-emerald-600');
-
+      fbStatus.classList.remove('hidden');
       if (!FEEDBACK_WEBHOOK_URL.trim()) {
+        fbStatus.style.background = '#ECFDF5';
+        fbStatus.style.color = '#065F46';
         fbStatus.textContent = 'Sugestão registrada! (Webhook ainda será conectado pelo administrador.)';
-        fbStatus.classList.add('bg-emerald-500/10', 'text-emerald-600');
         feedbackModalForm.reset();
         return;
       }
@@ -1480,31 +1522,18 @@
           body: JSON.stringify(payload)
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        fbStatus.style.background = '#ECFDF5';
+        fbStatus.style.color = '#065F46';
         fbStatus.textContent = 'Sugestão enviada com sucesso! Obrigado pelo feedback.';
-        fbStatus.classList.add('bg-emerald-500/10', 'text-emerald-600');
         feedbackModalForm.reset();
-      } catch (err) {
+      } catch {
+        fbStatus.style.background = '#FEF2F2';
+        fbStatus.style.color = '#991B1B';
         fbStatus.textContent = 'Não foi possível enviar agora. Tente novamente em instantes.';
-        fbStatus.classList.add('bg-rose-500/10', 'text-rose-500');
       } finally {
         submitFeedbackBtn.disabled = false;
       }
     });
-
-    // Smooth Scroll Reveal (Intersection Observer)
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('visible');
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.12 }
-    );
-
-    document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
   </script>
 </body>
 </html>
