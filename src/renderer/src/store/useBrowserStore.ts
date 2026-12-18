@@ -25,6 +25,7 @@ interface BrowserState {
   isQuickBookmarkOpen: boolean
   isTranslateModalOpen: boolean
   isFeedbackModalOpen: boolean
+  isExtractorModalOpen: boolean
   includeActiveTab: boolean
   extraContextTabIds: string[]
 
@@ -45,6 +46,7 @@ interface BrowserState {
   setQuickBookmarkOpen: (open: boolean) => void
   setTranslateModalOpen: (open: boolean) => void
   setFeedbackModalOpen: (open: boolean) => void
+  setExtractorModalOpen: (open: boolean) => void
   setIncludeActiveTab: (include: boolean) => void
   toggleExtraContextTab: (tabId: string) => void
   clearExtraContextTabs: () => void
@@ -69,6 +71,7 @@ export const useBrowserStore = create<BrowserState>((set, get) => ({
   isQuickBookmarkOpen: false,
   isTranslateModalOpen: false,
   isFeedbackModalOpen: false,
+  isExtractorModalOpen: false,
   includeActiveTab: true,
   extraContextTabIds: [],
 
@@ -97,30 +100,57 @@ export const useBrowserStore = create<BrowserState>((set, get) => ({
 
   setSettingsOpen: (open) => {
     const anyModalOpen =
-      open || get().isQuickBookmarkOpen || get().isTranslateModalOpen || get().isFeedbackModalOpen
+      open ||
+      get().isQuickBookmarkOpen ||
+      get().isTranslateModalOpen ||
+      get().isFeedbackModalOpen ||
+      get().isExtractorModalOpen
     window.lunuba.tabs.setVisibility(!anyModalOpen)
     set({ isSettingsOpen: open })
   },
 
   setQuickBookmarkOpen: (open) => {
     const anyModalOpen =
-      open || get().isSettingsOpen || get().isTranslateModalOpen || get().isFeedbackModalOpen
+      open ||
+      get().isSettingsOpen ||
+      get().isTranslateModalOpen ||
+      get().isFeedbackModalOpen ||
+      get().isExtractorModalOpen
     window.lunuba.tabs.setVisibility(!anyModalOpen)
     set({ isQuickBookmarkOpen: open })
   },
 
   setTranslateModalOpen: (open) => {
     const anyModalOpen =
-      open || get().isSettingsOpen || get().isQuickBookmarkOpen || get().isFeedbackModalOpen
+      open ||
+      get().isSettingsOpen ||
+      get().isQuickBookmarkOpen ||
+      get().isFeedbackModalOpen ||
+      get().isExtractorModalOpen
     window.lunuba.tabs.setVisibility(!anyModalOpen)
     set({ isTranslateModalOpen: open })
   },
 
   setFeedbackModalOpen: (open) => {
     const anyModalOpen =
-      open || get().isSettingsOpen || get().isQuickBookmarkOpen || get().isTranslateModalOpen
+      open ||
+      get().isSettingsOpen ||
+      get().isQuickBookmarkOpen ||
+      get().isTranslateModalOpen ||
+      get().isExtractorModalOpen
     window.lunuba.tabs.setVisibility(!anyModalOpen)
     set({ isFeedbackModalOpen: open })
+  },
+
+  setExtractorModalOpen: (open) => {
+    const anyModalOpen =
+      open ||
+      get().isSettingsOpen ||
+      get().isQuickBookmarkOpen ||
+      get().isTranslateModalOpen ||
+      get().isFeedbackModalOpen
+    window.lunuba.tabs.setVisibility(!anyModalOpen)
+    set({ isExtractorModalOpen: open })
   },
 
   setIncludeActiveTab: (include) => set({ includeActiveTab: include }),

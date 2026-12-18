@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T02:02:24.700Z",
+  "generatedAt": "2026-12-18T03:37:30.016Z",
   "latestVersion": "v0.1.8",
   "tools": [
     "Geral",
@@ -8,6 +8,7 @@
     "Favorito by BookmarkPro",
     "Sugestões & Feedback",
     "Abas / Interface",
+    "Extrator Markdown / JSON",
     "Perfis & Privacidade",
     "Configurações & Privacidade"
   ],
@@ -16,8 +17,8 @@
       "date": "2026-12-17",
       "dateLabel": "17 de dezembro de 2026",
       "categories": [
-        "novo",
-        "melhoria"
+        "melhoria",
+        "novo"
       ],
       "tools": [
         "Site Oficial",
@@ -29,8 +30,64 @@
         "Configurações & Privacidade"
       ],
       "versions": [],
-      "count": 8,
+      "count": 15,
       "items": [
+        {
+          "hash": "b9e41a1",
+          "category": "melhoria",
+          "tools": [
+            "Site Oficial"
+          ],
+          "title": "make floating suggestion button expand smoothly on hover"
+        },
+        {
+          "hash": "74e9fd9",
+          "category": "novo",
+          "tools": [
+            "Site Oficial"
+          ],
+          "title": "keep floating horizon dock visible until reaching full footer arch"
+        },
+        {
+          "hash": "a859f13",
+          "category": "melhoria",
+          "tools": [
+            "Site Oficial"
+          ],
+          "title": "perf(site): optimize scroll fluidity and reduce sticky section heights"
+        },
+        {
+          "hash": "d9fac0d",
+          "category": "novo",
+          "tools": [
+            "Site Oficial"
+          ],
+          "title": "add Dia-style floating curved horizon dock on first fold"
+        },
+        {
+          "hash": "9cfad6d",
+          "category": "melhoria",
+          "tools": [
+            "Site Oficial"
+          ],
+          "title": "center header pill nav and align horizontal track cards"
+        },
+        {
+          "hash": "1654d89",
+          "category": "melhoria",
+          "tools": [
+            "Site Oficial"
+          ],
+          "title": "add Dia-inspired pill header, curved horizon footer, interactive peak, and dark mode"
+        },
+        {
+          "hash": "1596d85",
+          "category": "novo",
+          "tools": [
+            "Site Oficial"
+          ],
+          "title": "transform official Lumina page into interactive scrollytelling experience"
+        },
         {
           "hash": "1baf3b7",
           "category": "novo",

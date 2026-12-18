@@ -5,6 +5,7 @@ import {
   ArrowRight,
   Bookmark,
   ChevronDown,
+  FileCode2,
   Globe,
   Languages,
   Loader2,
@@ -46,6 +47,7 @@ export const TopChrome: React.FC<TopChromeProps> = ({
     setSettingsOpen,
     setTranslateModalOpen,
     setFeedbackModalOpen,
+    setExtractorModalOpen,
     setSettings
   } = useBrowserStore()
 
@@ -331,6 +333,17 @@ export const TopChrome: React.FC<TopChromeProps> = ({
                       <ChevronDown className="w-3 h-3" />
                     </button>
                   </div>
+
+                  {/* Structured Extractor (Markdown / JSON for AI & Agents) */}
+                  <button
+                    type="button"
+                    onClick={() => setExtractorModalOpen(true)}
+                    className="p-1 rounded-md text-lunuba-muted hover:text-[#9A740E] hover:bg-lunuba-goldSoft transition-colors shrink-0"
+                    title="Extrair página para IA / Agente (Markdown & JSON)"
+                    aria-label="Extrair página em Markdown ou JSON"
+                  >
+                    <FileCode2 className="w-3.5 h-3.5" />
+                  </button>
 
                   {/* Favorite Star */}
                   <button

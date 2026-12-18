@@ -10,6 +10,7 @@ import { UpdaterService } from './updater'
 import { checkBookmarkUrlStatus, normalizeBookmarkUrl } from './bookmarks/linkChecker'
 import { translateSingleTextToPtBr } from './translator/translatorService'
 import { sendFeedback } from './feedback/feedbackService'
+import { extractStructuredTabData } from './extractor/pageExtractorService'
 import type { FeedbackPayload } from '@shared/types'
 
 let mainWindow: BrowserWindow | null = null
@@ -91,6 +92,9 @@ function registerIpcHandlers(): void {
     tabManager.toggleTranslateTab(tabId)
   )
   ipcMain.handle(IPC.TRANSLATE_TEXT, (_e, text: string) => translateSingleTextToPtBr(text))
+  ipcMain.handle(IPC.TAB_EXTRACT_STRUCTURED, (_e, tabId: string) =>
+    extractStructuredTabData(tabId, tabManager, storage)
+  )
 
   // Profiles
   ipcMain.handle(IPC.PROFILE_LIST, () => storage.getProfiles())

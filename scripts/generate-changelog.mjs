@@ -9,6 +9,7 @@ const KNOWN_MAIN_TOOLS = {
   translator: 'Tradutor (Alt+T)',
   bookmarks: 'Favorito by BookmarkPro',
   feedback: 'Sugestões & Feedback',
+  extractor: 'Extrator Markdown / JSON',
   tabs: 'Abas / Interface',
   updater: 'Atualizações Automáticas',
   storage: 'Perfis & Privacidade'
@@ -20,6 +21,7 @@ const KNOWN_COMPONENT_TOOLS = {
   BookmarkProView: 'Favorito by BookmarkPro',
   QuickBookmarkModal: 'Favorito by BookmarkPro',
   FeedbackModal: 'Sugestões & Feedback',
+  PageExtractorModal: 'Extrator Markdown / JSON',
   SettingsModal: 'Configurações & Privacidade',
   SidebarTabs: 'Abas / Interface',
   TopChrome: 'Abas / Interface'

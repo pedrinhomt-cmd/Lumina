@@ -42,6 +42,8 @@
                 - aiService.ts
             - bookmarks/
                 - linkChecker.ts
+            - extractor/
+                - pageExtractorService.ts
             - feedback/
                 - feedbackService.ts
             - storage/
@@ -63,6 +65,7 @@
                     - AiChatPanel.tsx
                     - BookmarkProView.tsx
                     - FeedbackModal.tsx
+                    - PageExtractorModal.tsx
                     - QuickBookmarkModal.tsx
                     - SettingsModal.tsx
                     - SidebarTabs.tsx

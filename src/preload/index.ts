@@ -5,6 +5,7 @@ import type {
   BookmarkCategory,
   BookmarkLinkStatus,
   ChatMessage,
+  ExtractedPageData,
   FeedbackPayload,
   FeedbackResponse,
   LayoutBounds,
@@ -53,7 +54,9 @@ const lunubaApi = {
     restoreOriginal: (tabId: string): Promise<void> =>
       ipcRenderer.invoke(IPC.TAB_RESTORE_ORIGINAL, tabId),
     toggleTranslate: (tabId: string): Promise<void> =>
-      ipcRenderer.invoke(IPC.TAB_TOGGLE_TRANSLATE, tabId)
+      ipcRenderer.invoke(IPC.TAB_TOGGLE_TRANSLATE, tabId),
+    extractStructured: (tabId: string): Promise<ExtractedPageData> =>
+      ipcRenderer.invoke(IPC.TAB_EXTRACT_STRUCTURED, tabId)
   },
   translator: {
     translateText: (

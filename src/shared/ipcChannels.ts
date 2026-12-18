@@ -22,6 +22,9 @@ export const IPC = {
   TAB_TOGGLE_TRANSLATE: 'tab:toggle-translate',
   TRANSLATE_TEXT: 'translate:text',
 
+  // Structured Page Extractor (Markdown / JSON for AI & Agents)
+  TAB_EXTRACT_STRUCTURED: 'tab:extract-structured',
+
   // Bookmarks (BookmarkPro Native Integration)
   TAB_OPEN_BOOKMARKS: 'tab:open-bookmarks',
   BOOKMARKS_GET: 'bookmarks:get',

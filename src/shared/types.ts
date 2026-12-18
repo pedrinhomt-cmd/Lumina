@@ -136,3 +136,21 @@ export interface FeedbackResponse {
   mode: 'remote' | 'local'
   message: string
 }
+
+export interface ExtractedPageData {
+  url: string
+  title: string
+  description: string
+  extractedAt: string
+  wordCount: number
+  markdown: string
+  json: {
+    url: string
+    title: string
+    description: string
+    headings: Array<{ level: number; text: string }>
+    links: Array<{ text: string; href: string }>
+    tables: Array<string[][]>
+    paragraphs: string[]
+  }
+}
