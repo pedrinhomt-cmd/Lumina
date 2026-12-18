@@ -22,11 +22,13 @@
             - release.yml
     - dist/
     - docs/
+        - changelog.json
         - index.html
     - node_modules/
     - out/
     - release/
     - scripts/
+        - generate-changelog.mjs
         - release.mjs
     - src/
         - main/
@@ -68,6 +70,7 @@
                     - globals.css
         - shared/
             - ipcChannels.ts
+            - toolsCatalog.json
             - types.ts
 
 ## 🛠️ Scripts e Ferramentas Identificadas

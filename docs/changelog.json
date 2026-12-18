@@ -1,0 +1,130 @@
+{
+  "generatedAt": "2026-12-18T02:27:13.510Z",
+  "latestVersion": "v0.1.7",
+  "tools": [
+    "Geral",
+    "IA / Painel Lateral",
+    "Tradutor (Alt+T)",
+    "Favorito by BookmarkPro",
+    "Sugestões & Feedback",
+    "Abas / Interface",
+    "Perfis & Privacidade",
+    "Configurações & Privacidade"
+  ],
+  "days": [
+    {
+      "date": "2026-12-17",
+      "dateLabel": "17 de dezembro de 2026",
+      "categories": [
+        "novo",
+        "melhoria"
+      ],
+      "tools": [
+        "Site Oficial",
+        "Sugestões & Feedback",
+        "Abas / Interface",
+        "Favorito by BookmarkPro",
+        "Tradutor (Alt+T)",
+        "Atualizações Automáticas",
+        "Configurações & Privacidade"
+      ],
+      "versions": [],
+      "count": 7,
+      "items": [
+        {
+          "hash": "e53f8f4",
+          "category": "novo",
+          "tools": [
+            "Site Oficial",
+            "Sugestões & Feedback",
+            "Abas / Interface"
+          ],
+          "title": "add suggestions and feedback dialog to Lumina browser and website"
+        },
+        {
+          "hash": "91efc98",
+          "category": "melhoria",
+          "tools": [
+            "Site Oficial",
+            "Favorito by BookmarkPro",
+            "Abas / Interface"
+          ],
+          "title": "make by BookmarkPro subtitle smaller and muted"
+        },
+        {
+          "hash": "5433d1d",
+          "category": "melhoria",
+          "tools": [
+            "Site Oficial"
+          ],
+          "title": "add official Lumina landing page with real Windows download"
+        },
+        {
+          "hash": "70df7f1",
+          "category": "melhoria",
+          "tools": [
+            "Abas / Interface",
+            "Favorito by BookmarkPro"
+          ],
+          "title": "rename bookmarks branding to Favorito by BookmarkPro"
+        },
+        {
+          "hash": "4c009dd",
+          "category": "melhoria",
+          "tools": [
+            "Tradutor (Alt+T)"
+          ],
+          "title": "use Electron net.fetch with clients5 primary endpoint and prevent silent 429 failures"
+        },
+        {
+          "hash": "4379f24",
+          "category": "melhoria",
+          "tools": [
+            "Atualizações Automáticas"
+          ],
+          "title": "auto-build and publish Lumina release on commit"
+        },
+        {
+          "hash": "7f9393e",
+          "category": "novo",
+          "tools": [
+            "Abas / Interface",
+            "Tradutor (Alt+T)",
+            "Configurações & Privacidade"
+          ],
+          "title": "add native PT-BR page and text translator"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-03",
+      "dateLabel": "3 de dezembro de 2026",
+      "categories": [
+        "novo"
+      ],
+      "tools": [
+        "IA / Painel Lateral",
+        "Abas / Interface",
+        "Atualizações Automáticas",
+        "Configurações & Privacidade"
+      ],
+      "versions": [
+        "v0.1.0"
+      ],
+      "count": 1,
+      "items": [
+        {
+          "hash": "6102e84",
+          "category": "novo",
+          "tools": [
+            "IA / Painel Lateral",
+            "Abas / Interface",
+            "Atualizações Automáticas",
+            "Configurações & Privacidade"
+          ],
+          "title": "add Electron auto-updater via GitHub Releases and Gemini 3.5 models"
+        }
+      ]
+    }
+  ]
+}

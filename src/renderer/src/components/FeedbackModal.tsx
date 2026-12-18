@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { CheckCircle2, Loader2, MessageSquarePlus, Send, X } from 'lucide-react'
 import type { FeedbackType } from '@shared/types'
+import toolsCatalog from '@shared/toolsCatalog.json'
 import { useBrowserStore } from '../store/useBrowserStore'
 
 const TYPE_OPTIONS: Array<{ value: FeedbackType; label: string }> = [
@@ -9,13 +10,7 @@ const TYPE_OPTIONS: Array<{ value: FeedbackType; label: string }> = [
   { value: 'feedback', label: 'Feedback / Bug' }
 ]
 
-const AREA_OPTIONS = [
-  'Geral',
-  'IA / Painel Lateral',
-  'Tradutor (Alt+T)',
-  'Favorito by BookmarkPro',
-  'Abas / Interface'
-]
+const AREA_OPTIONS: string[] = toolsCatalog.tools
 
 export const FeedbackModal: React.FC = () => {
   const { setFeedbackModalOpen } = useBrowserStore()

@@ -720,50 +720,9 @@
           </button>
         </div>
 
-        <!-- Timeline -->
-        <div class="relative border-l-2 border-slate-200 ml-3 sm:ml-6 space-y-10 reveal">
-          <!-- v0.1.5 -->
-          <article class="changelog-item relative pl-8 sm:pl-10" data-categories="novo melhoria">
-            <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-lumina-gradient ring-4 ring-white"></span>
-            <div class="bg-lumina-bg border border-slate-200/80 rounded-3xl p-6 sm:p-7">
-              <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
-                <div class="flex items-center gap-3">
-                  <span class="font-display font-extrabold text-lg text-lumina-navy">v0.1.5</span>
-                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-cyan-500/15 text-cyan-600">Novo</span>
-                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-500/15 text-blue-500">Melhoria</span>
-                </div>
-                <time class="text-xs font-medium text-lumina-slate">Dezembro de 2026</time>
-              </div>
-              <h3 class="font-display font-bold text-base text-lumina-navy mb-2">
-                Tradutor Nativo e Favorito <span class="text-xs font-normal text-lumina-slate/70">by BookmarkPro</span>
-              </h3>
-              <ul class="text-sm text-lumina-slate space-y-1.5 list-disc list-inside">
-                <li>Tradutor nativo de páginas e seleções de texto para Português (Brasil) com atalho Alt+T.</li>
-                <li>Gerenciador de favoritos renomeado para Favorito by BookmarkPro.</li>
-                <li>Atualizações automáticas contínuas via GitHub Releases.</li>
-              </ul>
-            </div>
-          </article>
-
-          <!-- v0.1.2 -->
-          <article class="changelog-item relative pl-8 sm:pl-10" data-categories="seguranca melhoria">
-            <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-lumina-blue ring-4 ring-white"></span>
-            <div class="bg-lumina-bg border border-slate-200/80 rounded-3xl p-6 sm:p-7">
-              <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
-                <div class="flex items-center gap-3">
-                  <span class="font-display font-extrabold text-lg text-lumina-navy">v0.1.2</span>
-                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-500/15 text-purple-500">Segurança</span>
-                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-500/15 text-blue-500">Melhoria</span>
-                </div>
-                <time class="text-xs font-medium text-lumina-slate">Dezembro de 2026</time>
-              </div>
-              <h3 class="font-display font-bold text-base text-lumina-navy mb-2">Auto-Updater e Modelos Gemini 3.5</h3>
-              <ul class="text-sm text-lumina-slate space-y-1.5 list-disc list-inside">
-                <li>Suporte a atualizações automáticas via GitHub Releases.</li>
-                <li>Integração com modelos Gemini 3.5 Flash Lite e Flash para respostas mais rápidas.</li>
-              </ul>
-            </div>
-          </article>
+        <!-- Timeline (populada automaticamente por dia via changelog.json) -->
+        <div id="changelog-timeline" class="relative border-l-2 border-slate-200 ml-3 sm:ml-6 space-y-8 reveal">
+          <div class="pl-8 sm:pl-10 text-sm text-lumina-slate">Carregando atualizações...</div>
         </div>
       </div>
     </section>
@@ -1155,28 +1114,141 @@
       });
     });
 
-    // Changelog Filters
+    // Dynamic Changelog (grouped by day) + Dynamic Suggestion Tools
     const changelogFilters = document.querySelectorAll('.changelog-filter');
-    const changelogItems = document.querySelectorAll('.changelog-item');
+    const changelogTimeline = document.getElementById('changelog-timeline');
+    let activeChangelogFilter = 'todos';
+
+    const CATEGORY_BADGES = {
+      novo: '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-cyan-500/15 text-cyan-600">Novo</span>',
+      melhoria: '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-500/15 text-blue-500">Melhoria</span>',
+      seguranca: '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-500/15 text-purple-500">Segurança</span>'
+    };
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function applyChangelogFilter() {
+      document.querySelectorAll('.changelog-item').forEach((item) => {
+        const cats = item.getAttribute('data-categories') || '';
+        if (activeChangelogFilter === 'todos' || cats.includes(activeChangelogFilter)) {
+          item.classList.remove('hidden');
+        } else {
+          item.classList.add('hidden');
+        }
+      });
+    }
+
+    function renderChangelogDays(days) {
+      if (!changelogTimeline) return;
+      if (!Array.isArray(days) || days.length === 0) {
+        changelogTimeline.innerHTML = '<div class="pl-8 sm:pl-10 text-sm text-lumina-slate">Nenhuma atualização registrada ainda.</div>';
+        return;
+      }
+
+      changelogTimeline.innerHTML = days
+        .map((day, idx) => {
+          const cats = (day.categories || []).join(' ');
+          const badgesHtml = (day.categories || []).map((c) => CATEGORY_BADGES[c] || '').join('');
+          const toolsHtml = (day.tools || [])
+            .map((t) => `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-white border border-slate-200 text-lumina-navy">${escapeHtml(t)}</span>`)
+            .join('');
+          const versionsText = day.versions && day.versions.length > 0 ? day.versions.join(', ') : '';
+          const itemsHtml = (day.items || [])
+            .map(
+              (it) => `
+                <li class="flex items-start justify-between gap-3 py-2 border-t border-slate-200/60 first:border-t-0">
+                  <div>
+                    <span class="text-xs font-semibold text-lumina-navy">${escapeHtml(it.title)}</span>
+                    <div class="mt-1 flex flex-wrap gap-1.5">
+                      ${(it.tools || []).map((t) => `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-500/10 text-lumina-blue">${escapeHtml(t)}</span>`).join('')}
+                    </div>
+                  </div>
+                  <span class="text-[10px] font-mono text-lumina-slate shrink-0">${escapeHtml(it.hash)}</span>
+                </li>`
+            )
+            .join('');
+
+          return `
+            <article class="changelog-item relative pl-8 sm:pl-10" data-categories="${escapeHtml(cats)}">
+              <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full ${idx === 0 ? 'bg-lumina-gradient' : 'bg-lumina-blue'} ring-4 ring-white"></span>
+              <div class="bg-lumina-bg border border-slate-200/80 rounded-3xl p-6 sm:p-7">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                  <div class="flex flex-wrap items-center gap-2.5">
+                    <span class="font-display font-extrabold text-base sm:text-lg text-lumina-navy">${escapeHtml(day.dateLabel)}</span>
+                    ${badgesHtml}
+                  </div>
+                  <div class="flex items-center gap-2">
+                    ${versionsText ? `<span class="text-xs font-semibold text-lumina-blue">${escapeHtml(versionsText)}</span>` : ''}
+                    <span class="text-xs font-medium text-lumina-slate">${day.count} ${day.count === 1 ? 'atualização' : 'atualizações'}</span>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-1.5 mb-4">
+                  <span class="text-xs font-semibold text-lumina-slate mr-1">Ferramentas atualizadas:</span>
+                  ${toolsHtml}
+                </div>
+
+                <button type="button" class="toggle-day-details text-xs font-semibold text-lumina-blue hover:underline flex items-center gap-1.5" aria-expanded="false">
+                  <span>Ver detalhes das ferramentas atualizadas (${day.count})</span>
+                </button>
+
+                <ul class="day-details hidden mt-3 pt-2 text-sm text-lumina-slate">
+                  ${itemsHtml}
+                </ul>
+              </div>
+            </article>`;
+        })
+        .join('');
+
+      changelogTimeline.querySelectorAll('.toggle-day-details').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const card = btn.closest('article');
+          const list = card.querySelector('.day-details');
+          const isHidden = list.classList.toggle('hidden');
+          btn.setAttribute('aria-expanded', String(!isHidden));
+          btn.querySelector('span').textContent = isHidden
+            ? btn.querySelector('span').textContent.replace('Ocultar', 'Ver')
+            : btn.querySelector('span').textContent.replace('Ver', 'Ocultar');
+        });
+      });
+
+      applyChangelogFilter();
+    }
+
+    async function loadChangelogAndTools() {
+      try {
+        const res = await fetch('./changelog.json', { cache: 'no-cache' });
+        if (!res.ok) return;
+        const data = await res.json();
+        renderChangelogDays(data.days || []);
+
+        const fbAreaSelect = document.getElementById('fb-area');
+        if (fbAreaSelect && Array.isArray(data.tools) && data.tools.length > 0) {
+          fbAreaSelect.innerHTML = data.tools
+            .map((t) => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`)
+            .join('');
+        }
+      } catch {}
+    }
+
+    loadChangelogAndTools();
 
     changelogFilters.forEach((btn) => {
       btn.addEventListener('click', () => {
-        const filter = btn.getAttribute('data-filter');
+        activeChangelogFilter = btn.getAttribute('data-filter') || 'todos';
         changelogFilters.forEach((b) => {
           b.classList.remove('bg-lumina-gradient', 'text-white', 'shadow-sm');
           b.classList.add('bg-lumina-bg', 'text-lumina-slate', 'border', 'border-slate-200');
         });
         btn.classList.add('bg-lumina-gradient', 'text-white', 'shadow-sm');
         btn.classList.remove('bg-lumina-bg', 'text-lumina-slate', 'border', 'border-slate-200');
-
-        changelogItems.forEach((item) => {
-          const cats = item.getAttribute('data-categories') || '';
-          if (filter === 'todos' || cats.includes(filter)) {
-            item.classList.remove('hidden');
-          } else {
-            item.classList.add('hidden');
-          }
-        });
+        applyChangelogFilter();
       });
     });
 
