@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-18T04:11:00.696Z",
-  "latestVersion": "v0.1.14",
+  "generatedAt": "2026-12-18T04:15:09.004Z",
+  "latestVersion": "v0.1.15",
   "tools": [
     "Geral",
     "IA / Painel Lateral",
@@ -31,8 +31,24 @@
         "Lumina Mascot"
       ],
       "versions": [],
-      "count": 6,
+      "count": 8,
       "items": [
+        {
+          "hash": "4295310",
+          "category": "melhoria",
+          "tools": [
+            "Geral"
+          ],
+          "title": "Merge branch 'main' of https://github.com/pedrinhomt-cmd/Lumina"
+        },
+        {
+          "hash": "96d9e9c",
+          "category": "novo",
+          "tools": [
+            "IA / Painel Lateral"
+          ],
+          "title": "enable Gemini function calling to open, close, switch, and navigate tabs"
+        },
         {
           "hash": "bf0b317",
           "category": "melhoria",
