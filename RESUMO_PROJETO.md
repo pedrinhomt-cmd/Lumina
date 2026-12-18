@@ -1,0 +1,64 @@
+# RESUMO DO PROJETO - Lumina (Contexto StitsAgent)
+
+## 📂 Estrutura de Arquivos
+
+- ./
+    - .gitignore
+    - Abrir-Lumina.bat
+    - Abrir-Lunuba.bat
+    - electron-builder.yml
+    - electron.vite.config.ts
+    - package-lock.json
+    - package.json
+    - postcss.config.js
+    - Publicar-Atualizacao.bat
+    - tailwind.config.js
+    - tsconfig.json
+    - tsconfig.node.json
+    - tsconfig.web.json
+    - dist/
+    - node_modules/
+    - out/
+    - release/
+    - scripts/
+        - release.mjs
+    - src/
+        - main/
+            - index.ts
+            - updater.ts
+            - ai/
+                - aiService.ts
+            - bookmarks/
+                - linkChecker.ts
+            - storage/
+                - store.ts
+            - tabs/
+                - contextExtractor.ts
+                - tabManager.ts
+            - translator/
+                - translatorService.ts
+        - preload/
+            - index.d.ts
+            - index.ts
+        - renderer/
+            - index.html
+            - src/
+                - App.tsx
+                - main.tsx
+                - components/
+                    - AiChatPanel.tsx
+                    - BookmarkProView.tsx
+                    - QuickBookmarkModal.tsx
+                    - SettingsModal.tsx
+                    - SidebarTabs.tsx
+                    - TopChrome.tsx
+                    - TranslateModal.tsx
+                - store/
+                    - useBrowserStore.ts
+                - styles/
+                    - globals.css
+        - shared/
+            - ipcChannels.ts
+            - types.ts
+
+## 🛠️ Scripts e Ferramentas Identificadas

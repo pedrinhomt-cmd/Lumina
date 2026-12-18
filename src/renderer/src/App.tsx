@@ -7,6 +7,7 @@ import { AiChatPanel } from './components/AiChatPanel'
 import { SettingsModal } from './components/SettingsModal'
 import { BookmarkProView, normalizeUrlKey } from './components/BookmarkProView'
 import { QuickBookmarkModal } from './components/QuickBookmarkModal'
+import { TranslateModal } from './components/TranslateModal'
 
 function computeRootFontSizePercent(uiScale: UiScaleOption | undefined): number {
   if (typeof uiScale === 'number') {
@@ -34,6 +35,7 @@ export default function App(): React.ReactElement {
     isAiPanelOpen,
     isSettingsOpen,
     isQuickBookmarkOpen,
+    isTranslateModalOpen,
     setTabState,
     setProfiles,
     setSkills,
@@ -41,6 +43,7 @@ export default function App(): React.ReactElement {
     setUpdateStatus,
     setBookmarksData,
     setQuickBookmarkOpen,
+    setTranslateModalOpen,
     toggleAiPanel,
     addMessage,
     appendToMessage,
@@ -215,12 +218,17 @@ export default function App(): React.ReactElement {
       } else if (e.altKey && e.key.toLowerCase() === 'b') {
         e.preventDefault()
         setQuickBookmarkOpen(false)
+        setTranslateModalOpen(false)
         void window.lunuba.tabs.openBookmarks()
+      } else if (e.altKey && e.key.toLowerCase() === 't') {
+        e.preventDefault()
+        const activeId = useBrowserStore.getState().activeTabId
+        if (activeId) void window.lunuba.tabs.toggleTranslate(activeId)
       }
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [toggleAiPanel, handleQuickBookmarkActiveTab, setQuickBookmarkOpen])
+  }, [toggleAiPanel, handleQuickBookmarkActiveTab, setQuickBookmarkOpen, setTranslateModalOpen])
 
   const handleSendPrompt = useCallback(
     async (prompt: string) => {
@@ -308,6 +316,7 @@ export default function App(): React.ReactElement {
         {isAiPanelOpen && <AiChatPanel onSendPrompt={handleSendPrompt} />}
       </div>
 
+      {isTranslateModalOpen && <TranslateModal />}
       {isQuickBookmarkOpen && <QuickBookmarkModal />}
       {isSettingsOpen && <SettingsModal />}
     </div>

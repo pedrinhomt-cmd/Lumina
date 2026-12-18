@@ -1,12 +1,21 @@
-import { BrowserWindow, WebContentsView, session } from 'electron'
+import { BrowserWindow, Menu, WebContentsView, clipboard, session } from 'electron'
 import { randomUUID } from 'crypto'
 import { LUMINA_BOOKMARKS_URL, type LayoutBounds, type TabInfo } from '@shared/types'
 import { IPC } from '@shared/ipcChannels'
 import type { StorageService } from '../storage/store'
+import { isDomainBlocked } from './contextExtractor'
+import {
+  detectWebContentsLanguage,
+  restoreOriginalWebContentsDom,
+  showSelectionTranslationOverlay,
+  translateSingleTextToPtBr,
+  translateWebContentsDom
+} from '../translator/translatorService'
 
 interface ManagedTab {
   info: TabInfo
   view: WebContentsView
+  manualSkipAutoTranslateUrl?: string
 }
 
 const DEFAULT_HOME_URL = 'https://www.google.com'
@@ -129,6 +138,9 @@ export class TabManager {
       if (input.alt && !input.control && !input.meta && key === 'b') {
         event.preventDefault()
         this.openBookmarksTab(info.profileId)
+      } else if (input.alt && !input.control && !input.meta && key === 't') {
+        event.preventDefault()
+        void this.toggleTranslateTab(info.id)
       } else if (input.control && !input.alt && !input.meta && key === 'd') {
         event.preventDefault()
         if (!this.window.isDestroyed()) {
@@ -141,6 +153,98 @@ export class TabManager {
         event.preventDefault()
         this.closeTab(info.id)
       }
+    })
+
+    wc.on('context-menu', (_event, params) => {
+      if (isInternalBookmarksUrl(info.url)) return
+
+      const selectedText = (params.selectionText || '').trim()
+      const template: Electron.MenuItemConstructorOptions[] = []
+
+      if (selectedText) {
+        template.push({
+          label: '🌐 Traduzir seleção para Português',
+          click: () => {
+            void (async () => {
+              try {
+                const { translatedText, detectedLang } =
+                  await translateSingleTextToPtBr(selectedText)
+                await showSelectionTranslationOverlay(
+                  wc,
+                  selectedText,
+                  translatedText,
+                  detectedLang
+                )
+              } catch (err) {
+                console.error('[Translator] Failed to translate selection:', err)
+              }
+            })()
+          }
+        })
+        template.push({ label: 'Copiar', role: 'copy' })
+        template.push({ type: 'separator' })
+      } else if (params.isEditable) {
+        template.push(
+          { label: 'Recortar', role: 'cut' },
+          { label: 'Copiar', role: 'copy' },
+          { label: 'Colar', role: 'paste' },
+          { label: 'Selecionar tudo', role: 'selectAll' },
+          { type: 'separator' }
+        )
+      }
+
+      if (params.linkURL && /^https?:\/\//i.test(params.linkURL)) {
+        template.push(
+          {
+            label: 'Abrir link em nova aba',
+            click: () => this.createTab(params.linkURL, info.profileId)
+          },
+          {
+            label: 'Copiar endereço do link',
+            click: () => clipboard.writeText(params.linkURL)
+          },
+          { type: 'separator' }
+        )
+      }
+
+      template.push({
+        label: info.isTranslated
+          ? '↩ Mostrar página no idioma original (Alt+T)'
+          : '🌐 Traduzir página para Português (Alt+T)',
+        click: () => {
+          void this.toggleTranslateTab(info.id)
+        }
+      })
+
+      if (info.isTranslated) {
+        template.push({
+          label: '↻ Traduzir novos textos carregados',
+          click: () => {
+            void this.translateTab(info.id)
+          }
+        })
+      }
+
+      template.push(
+        { type: 'separator' },
+        {
+          label: 'Voltar',
+          enabled: info.canGoBack,
+          click: () => this.goBack(info.id)
+        },
+        {
+          label: 'Avançar',
+          enabled: info.canGoForward,
+          click: () => this.goForward(info.id)
+        },
+        {
+          label: 'Recarregar página',
+          click: () => this.reload(info.id)
+        }
+      )
+
+      const menu = Menu.buildFromTemplate(template)
+      menu.popup({ window: this.window })
     })
 
     const syncNavState = (): void => {
@@ -162,6 +266,25 @@ export class TabManager {
       if (isInternalBookmarksUrl(info.url)) return
       info.isLoading = false
       syncNavState()
+
+      void (async () => {
+        const lang = await detectWebContentsLanguage(wc)
+        if (wc.isDestroyed() || isInternalBookmarksUrl(info.url)) return
+        info.detectedLang = lang
+        this.broadcastState()
+
+        const settings = this.storage.getSettings()
+        if (
+          settings.autoTranslateToPt &&
+          lang &&
+          lang !== 'pt' &&
+          !info.isTranslated &&
+          managed.manualSkipAutoTranslateUrl !== info.url &&
+          !isDomainBlocked(info.url, settings.blockedDomains)
+        ) {
+          await this.translateTab(info.id)
+        }
+      })()
     })
 
     wc.on('page-title-updated', (_e, title) => {
@@ -181,6 +304,12 @@ export class TabManager {
     wc.on('did-navigate', (_e, url) => {
       if (isInternalBookmarksUrl(info.url)) return
       info.url = url
+      info.isTranslated = false
+      info.isTranslating = false
+      info.detectedLang = undefined
+      if (managed.manualSkipAutoTranslateUrl && managed.manualSkipAutoTranslateUrl !== url) {
+        managed.manualSkipAutoTranslateUrl = undefined
+      }
       syncNavState()
       this.storage.addHistory({
         url,
@@ -194,6 +323,13 @@ export class TabManager {
       if (isInternalBookmarksUrl(info.url)) return
       info.url = url
       syncNavState()
+      if (info.isTranslated) {
+        setTimeout(() => {
+          if (!wc.isDestroyed() && info.isTranslated) {
+            void this.translateTab(info.id)
+          }
+        }, 400)
+      }
     })
   }
 
@@ -308,6 +444,56 @@ export class TabManager {
     if (!target || isInternalBookmarksUrl(target.info.url)) return
     if (target.view.webContents.navigationHistory.canGoForward()) {
       target.view.webContents.navigationHistory.goForward()
+    }
+  }
+
+  async translateTab(tabId: string): Promise<void> {
+    const target = this.tabs.get(tabId)
+    if (!target || isInternalBookmarksUrl(target.info.url) || target.info.isTranslating) return
+    if (target.view.webContents.isDestroyed()) return
+
+    target.info.isTranslating = true
+    target.manualSkipAutoTranslateUrl = undefined
+    this.broadcastState()
+
+    try {
+      const { detectedLang } = await translateWebContentsDom(target.view.webContents, (lang) => {
+        target.info.detectedLang = lang
+        this.broadcastState()
+      })
+      target.info.detectedLang = detectedLang || target.info.detectedLang
+      target.info.isTranslated = true
+    } catch (err) {
+      console.error(`[TabManager] Translate error on tab ${tabId}:`, err)
+    } finally {
+      target.info.isTranslating = false
+      this.broadcastState()
+    }
+  }
+
+  async restoreTabOriginal(tabId: string): Promise<void> {
+    const target = this.tabs.get(tabId)
+    if (!target || isInternalBookmarksUrl(target.info.url)) return
+    if (target.view.webContents.isDestroyed()) return
+
+    target.manualSkipAutoTranslateUrl = target.info.url
+    try {
+      await restoreOriginalWebContentsDom(target.view.webContents)
+    } catch (err) {
+      console.error(`[TabManager] Restore original error on tab ${tabId}:`, err)
+    }
+    target.info.isTranslated = false
+    target.info.isTranslating = false
+    this.broadcastState()
+  }
+
+  async toggleTranslateTab(tabId: string): Promise<void> {
+    const target = this.tabs.get(tabId)
+    if (!target || isInternalBookmarksUrl(target.info.url)) return
+    if (target.info.isTranslated) {
+      await this.restoreTabOriginal(tabId)
+    } else {
+      await this.translateTab(tabId)
     }
   }
 

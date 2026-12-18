@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { ArrowDownToLine, Check, KeyRound, Loader2, Monitor, RefreshCw, ShieldAlert, X } from 'lucide-react'
+import { ArrowDownToLine, Check, KeyRound, Languages, Loader2, Monitor, RefreshCw, ShieldAlert, X } from 'lucide-react'
 import type { UiScaleOption } from '@shared/types'
 import { useBrowserStore } from '../store/useBrowserStore'
 
@@ -23,6 +23,9 @@ export const SettingsModal: React.FC = () => {
   const [apiKey, setApiKey] = useState('')
   const [model, setModel] = useState(settings?.geminiModel ?? 'gemini-3.5-flash-lite')
   const [uiScale, setUiScale] = useState<UiScaleOption>(settings?.uiScale ?? 'auto')
+  const [autoTranslateToPt, setAutoTranslateToPt] = useState<boolean>(
+    Boolean(settings?.autoTranslateToPt)
+  )
   const [blockedText, setBlockedText] = useState((settings?.blockedDomains ?? []).join('\n'))
   const [savedFeedback, setSavedFeedback] = useState(false)
 
@@ -49,6 +52,7 @@ export const SettingsModal: React.FC = () => {
     const updated = await window.lunuba.settings.update({
       geminiModel: model,
       uiScale,
+      autoTranslateToPt,
       blockedDomains
     })
 
@@ -103,6 +107,25 @@ export const SettingsModal: React.FC = () => {
               No modo Automático, monitores grandes usam +25%, notebooks +12% e tablets escala compacta.
             </p>
           </div>
+
+          {/* Native Auto-Translate */}
+          <label className="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-lunuba-border cursor-pointer hover:border-lunuba-gold/70 transition-colors">
+            <input
+              type="checkbox"
+              checked={autoTranslateToPt}
+              onChange={(e) => setAutoTranslateToPt(e.target.checked)}
+              className="mt-0.5 accent-[#D8A71C] rounded"
+            />
+            <div>
+              <span className="flex items-center gap-1.5 text-xs font-semibold text-lunuba-ink">
+                <Languages className="w-3.5 h-3.5 text-lunuba-gold" />
+                Traduzir páginas para Português automaticamente
+              </span>
+              <p className="text-[0.7rem] text-lunuba-muted mt-0.5">
+                Traduz sites em inglês e outros idiomas assim que abrem (gratuito e sem gastar API).
+              </p>
+            </div>
+          </label>
 
           {/* API Key */}
           <div>

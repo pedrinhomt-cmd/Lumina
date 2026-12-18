@@ -8,6 +8,7 @@ import { extractTabContext } from './tabs/contextExtractor'
 import { AIService, type SendMessagePayload } from './ai/aiService'
 import { UpdaterService } from './updater'
 import { checkBookmarkUrlStatus, normalizeBookmarkUrl } from './bookmarks/linkChecker'
+import { translateSingleTextToPtBr } from './translator/translatorService'
 
 let mainWindow: BrowserWindow | null = null
 let storage: StorageService
@@ -80,6 +81,14 @@ function registerIpcHandlers(): void {
   ipcMain.handle(IPC.TAB_LIST, () => tabManager.getState())
   ipcMain.handle(IPC.TAB_UPDATE_BOUNDS, (_e, bounds: LayoutBounds) => tabManager.updateBounds(bounds))
   ipcMain.handle(IPC.TAB_SET_VISIBILITY, (_e, visible: boolean) => tabManager.setViewsVisible(visible))
+  ipcMain.handle(IPC.TAB_TRANSLATE, (_e, tabId: string) => tabManager.translateTab(tabId))
+  ipcMain.handle(IPC.TAB_RESTORE_ORIGINAL, (_e, tabId: string) =>
+    tabManager.restoreTabOriginal(tabId)
+  )
+  ipcMain.handle(IPC.TAB_TOGGLE_TRANSLATE, (_e, tabId: string) =>
+    tabManager.toggleTranslateTab(tabId)
+  )
+  ipcMain.handle(IPC.TRANSLATE_TEXT, (_e, text: string) => translateSingleTextToPtBr(text))
 
   // Profiles
   ipcMain.handle(IPC.PROFILE_LIST, () => storage.getProfiles())

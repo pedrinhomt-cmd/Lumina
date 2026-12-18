@@ -16,6 +16,12 @@ export const IPC = {
   PROFILE_LIST: 'profile:list',
   PROFILE_SWITCH: 'profile:switch',
 
+  // Native Page & Text Translator (PT-BR)
+  TAB_TRANSLATE: 'tab:translate',
+  TAB_RESTORE_ORIGINAL: 'tab:restore-original',
+  TAB_TOGGLE_TRANSLATE: 'tab:toggle-translate',
+  TRANSLATE_TEXT: 'translate:text',
+
   // Bookmarks (BookmarkPro Native Integration)
   TAB_OPEN_BOOKMARKS: 'tab:open-bookmarks',
   BOOKMARKS_GET: 'bookmarks:get',

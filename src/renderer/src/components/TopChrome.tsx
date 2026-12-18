@@ -4,7 +4,9 @@ import {
   ArrowLeft,
   ArrowRight,
   Bookmark,
+  ChevronDown,
   Globe,
+  Languages,
   Loader2,
   Minus,
   PanelLeft,
@@ -41,6 +43,7 @@ export const TopChrome: React.FC<TopChromeProps> = ({
     isAiPanelOpen,
     toggleAiPanel,
     setSettingsOpen,
+    setTranslateModalOpen,
     setSettings
   } = useBrowserStore()
 
@@ -279,25 +282,75 @@ export const TopChrome: React.FC<TopChromeProps> = ({
             ) : (
               activeTab &&
               !isBookmarksTab && (
-                <button
-                  type="button"
-                  onClick={() => void onQuickBookmark()}
-                  className={`p-1 rounded-md transition-colors shrink-0 ${
-                    isCurrentTabBookmarked
-                      ? 'text-lunuba-gold hover:bg-lunuba-goldSoft'
-                      : 'text-lunuba-muted hover:text-lunuba-gold hover:bg-lunuba-surface'
-                  }`}
-                  title={
-                    isCurrentTabBookmarked
-                      ? 'Editar favorito salvo (Ctrl+D)'
-                      : 'Salvar esta página nos favoritos (Ctrl+D)'
-                  }
-                  aria-label="Favoritar página atual"
-                >
-                  <Star
-                    className={`w-3.5 h-3.5 ${isCurrentTabBookmarked ? 'fill-lunuba-gold' : ''}`}
-                  />
-                </button>
+                <div className="flex items-center gap-1 shrink-0">
+                  {/* Native Page Translator (1-click live toggle + options caret) */}
+                  <div
+                    className={`inline-flex items-center rounded-lg border transition-colors ${
+                      activeTab.isTranslated || activeTab.isTranslating
+                        ? 'bg-lunuba-goldSoft border-lunuba-gold/40 text-[#9A740E]'
+                        : activeTab.detectedLang && activeTab.detectedLang !== 'pt'
+                          ? 'bg-lunuba-surface/80 border-lunuba-border text-lunuba-ink'
+                          : 'border-transparent text-lunuba-muted hover:bg-lunuba-surface'
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      disabled={activeTab.isTranslating}
+                      onClick={() => void window.lunuba.tabs.toggleTranslate(activeTab.id)}
+                      className="px-1.5 py-0.5 flex items-center gap-1 text-[0.68rem] font-medium hover:text-[#9A740E] transition-colors"
+                      title={
+                        activeTab.isTranslated
+                          ? 'Página traduzida — Clique para voltar ao original (Alt+T)'
+                          : 'Traduzir esta página para Português (Alt+T)'
+                      }
+                      aria-label="Traduzir página para Português"
+                    >
+                      {activeTab.isTranslating ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin text-lunuba-gold" />
+                      ) : (
+                        <Languages className="w-3.5 h-3.5 text-lunuba-gold" />
+                      )}
+                      {activeTab.isTranslating ? (
+                        <span className="hidden sm:inline">Traduzindo...</span>
+                      ) : activeTab.isTranslated ? (
+                        <span className="hidden sm:inline font-semibold">PT-BR</span>
+                      ) : activeTab.detectedLang && activeTab.detectedLang !== 'pt' ? (
+                        <span className="hidden sm:inline">Traduzir</span>
+                      ) : null}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setTranslateModalOpen(true)}
+                      className="pr-1 pl-0.5 py-0.5 text-lunuba-muted hover:text-lunuba-ink transition-colors"
+                      title="Opções do tradutor & Traduzir textos"
+                      aria-label="Abrir opções do tradutor"
+                    >
+                      <ChevronDown className="w-3 h-3" />
+                    </button>
+                  </div>
+
+                  {/* Favorite Star */}
+                  <button
+                    type="button"
+                    onClick={() => void onQuickBookmark()}
+                    className={`p-1 rounded-md transition-colors shrink-0 ${
+                      isCurrentTabBookmarked
+                        ? 'text-lunuba-gold hover:bg-lunuba-goldSoft'
+                        : 'text-lunuba-muted hover:text-lunuba-gold hover:bg-lunuba-surface'
+                    }`}
+                    title={
+                      isCurrentTabBookmarked
+                        ? 'Editar favorito salvo (Ctrl+D)'
+                        : 'Salvar esta página nos favoritos (Ctrl+D)'
+                    }
+                    aria-label="Favoritar página atual"
+                  >
+                    <Star
+                      className={`w-3.5 h-3.5 ${isCurrentTabBookmarked ? 'fill-lunuba-gold' : ''}`}
+                    />
+                  </button>
+                </div>
               )
             )}
           </div>

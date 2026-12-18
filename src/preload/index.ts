@@ -46,7 +46,18 @@ const lunubaApi = {
       return () => ipcRenderer.removeListener(IPC.TAB_STATE_CHANGED, listener)
     },
     openBookmarks: (profileId?: string): Promise<TabInfo> =>
-      ipcRenderer.invoke(IPC.TAB_OPEN_BOOKMARKS, profileId)
+      ipcRenderer.invoke(IPC.TAB_OPEN_BOOKMARKS, profileId),
+    translate: (tabId: string): Promise<void> => ipcRenderer.invoke(IPC.TAB_TRANSLATE, tabId),
+    restoreOriginal: (tabId: string): Promise<void> =>
+      ipcRenderer.invoke(IPC.TAB_RESTORE_ORIGINAL, tabId),
+    toggleTranslate: (tabId: string): Promise<void> =>
+      ipcRenderer.invoke(IPC.TAB_TOGGLE_TRANSLATE, tabId)
+  },
+  translator: {
+    translateText: (
+      text: string
+    ): Promise<{ translatedText: string; detectedLang: string }> =>
+      ipcRenderer.invoke(IPC.TRANSLATE_TEXT, text)
   },
   bookmarks: {
     get: (profileId?: string): Promise<ProfileBookmarksData> =>

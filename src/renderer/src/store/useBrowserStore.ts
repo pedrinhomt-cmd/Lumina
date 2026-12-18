@@ -23,6 +23,7 @@ interface BrowserState {
   isAiPanelOpen: boolean
   isSettingsOpen: boolean
   isQuickBookmarkOpen: boolean
+  isTranslateModalOpen: boolean
   includeActiveTab: boolean
   extraContextTabIds: string[]
 
@@ -41,6 +42,7 @@ interface BrowserState {
   toggleAiPanel: (force?: boolean) => void
   setSettingsOpen: (open: boolean) => void
   setQuickBookmarkOpen: (open: boolean) => void
+  setTranslateModalOpen: (open: boolean) => void
   setIncludeActiveTab: (include: boolean) => void
   toggleExtraContextTab: (tabId: string) => void
   clearExtraContextTabs: () => void
@@ -63,6 +65,7 @@ export const useBrowserStore = create<BrowserState>((set, get) => ({
   isAiPanelOpen: typeof window !== 'undefined' ? window.innerWidth >= 960 : true,
   isSettingsOpen: false,
   isQuickBookmarkOpen: false,
+  isTranslateModalOpen: false,
   includeActiveTab: true,
   extraContextTabIds: [],
 
@@ -90,15 +93,21 @@ export const useBrowserStore = create<BrowserState>((set, get) => ({
     })),
 
   setSettingsOpen: (open) => {
-    const anyModalOpen = open || get().isQuickBookmarkOpen
+    const anyModalOpen = open || get().isQuickBookmarkOpen || get().isTranslateModalOpen
     window.lunuba.tabs.setVisibility(!anyModalOpen)
     set({ isSettingsOpen: open })
   },
 
   setQuickBookmarkOpen: (open) => {
-    const anyModalOpen = open || get().isSettingsOpen
+    const anyModalOpen = open || get().isSettingsOpen || get().isTranslateModalOpen
     window.lunuba.tabs.setVisibility(!anyModalOpen)
     set({ isQuickBookmarkOpen: open })
+  },
+
+  setTranslateModalOpen: (open) => {
+    const anyModalOpen = open || get().isSettingsOpen || get().isQuickBookmarkOpen
+    window.lunuba.tabs.setVisibility(!anyModalOpen)
+    set({ isTranslateModalOpen: open })
   },
 
   setIncludeActiveTab: (include) => set({ includeActiveTab: include }),

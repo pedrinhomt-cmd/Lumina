@@ -7,6 +7,9 @@ export interface TabInfo {
   canGoBack: boolean
   canGoForward: boolean
   profileId: string
+  isTranslated?: boolean
+  isTranslating?: boolean
+  detectedLang?: string
 }
 
 export interface ProfileInfo {
@@ -51,6 +54,7 @@ export interface AppSettings {
   layoutMode: 'topbar' | 'sidebar'
   activeProfileId: string
   uiScale: UiScaleOption
+  autoTranslateToPt: boolean
 }
 
 export interface LayoutBounds {
