@@ -239,11 +239,11 @@
       <!-- Desktop CTA + Theme Toggle -->
       <div class="hidden md:flex items-center gap-3">
         <button id="theme-toggle-desktop" type="button" class="theme-toggle p-2.5 rounded-full border border-slate-200 text-lumina-navy hover:bg-slate-100 transition-colors" aria-label="Alternar modo claro/escuro" title="Alternar tema">
-          <svg class="w-4.5 h-4.5 hidden theme-icon-sun" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <svg class="w-4 h-4 hidden theme-icon-sun" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <circle cx="12" cy="12" r="4" />
             <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
           </svg>
-          <svg class="w-4.5 h-4.5 theme-icon-moon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <svg class="w-4 h-4 theme-icon-moon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
           </svg>
         </button>
@@ -1015,6 +1015,69 @@
     </div>
   </footer>
 
+  <!-- FLOATING FEEDBACK BUTTON -->
+  <button id="open-feedback-btn" type="button" class="fixed bottom-5 right-5 z-40 flex items-center gap-2 px-4 py-2.5 rounded-full bg-lumina-gradient text-white text-xs font-semibold shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all" aria-label="Sugerir melhoria ou enviar feedback">
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z" />
+    </svg>
+    <span>Sugerir melhoria</span>
+  </button>
+
+  <!-- FEEDBACK / SUGGESTION MODAL -->
+  <div id="feedback-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-lumina-navy/40 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="feedback-modal-title">
+    <div class="bg-white rounded-3xl max-w-md w-full p-7 shadow-2xl border border-slate-100 relative">
+      <button id="close-feedback-btn" type="button" class="absolute top-5 right-5 p-2 rounded-full text-slate-400 hover:text-lumina-navy hover:bg-slate-100 transition-colors" aria-label="Fechar caixa de sugestões">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+      </button>
+
+      <h3 id="feedback-modal-title" class="font-display font-bold text-xl text-lumina-navy">Sugestões &amp; Feedback</h3>
+      <p class="mt-1.5 text-xs text-lumina-slate">Sugira novas funções ou melhorias para alguma ferramenta do Lumina.</p>
+
+      <form id="feedback-modal-form" class="mt-5 space-y-4">
+        <div>
+          <label for="fb-type" class="block text-xs font-semibold text-lumina-navy mb-1.5">Tipo</label>
+          <select id="fb-type" class="w-full px-3.5 py-2.5 rounded-xl bg-lumina-bg border border-slate-200 text-xs text-lumina-navy focus:outline-none focus:ring-2 focus:ring-lumina-blue/40">
+            <option value="feature">Nova função</option>
+            <option value="improvement">Melhoria em ferramenta</option>
+            <option value="feedback">Feedback / Bug</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="fb-area" class="block text-xs font-semibold text-lumina-navy mb-1.5">Ferramenta / Área</label>
+          <select id="fb-area" class="w-full px-3.5 py-2.5 rounded-xl bg-lumina-bg border border-slate-200 text-xs text-lumina-navy focus:outline-none focus:ring-2 focus:ring-lumina-blue/40">
+            <option value="Geral">Geral</option>
+            <option value="IA / Painel Lateral">IA / Painel Lateral</option>
+            <option value="Tradutor (Alt+T)">Tradutor (Alt+T)</option>
+            <option value="Favorito by BookmarkPro">Favorito by BookmarkPro</option>
+            <option value="Abas / Interface">Abas / Interface</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="fb-message" class="block text-xs font-semibold text-lumina-navy mb-1.5">Sua sugestão</label>
+          <textarea id="fb-message" rows="4" required placeholder="Descreva a nova função ou melhoria que você gostaria de ver..." class="w-full px-3.5 py-2.5 rounded-xl bg-lumina-bg border border-slate-200 text-xs text-lumina-navy focus:outline-none focus:ring-2 focus:ring-lumina-blue/40 resize-none"></textarea>
+        </div>
+
+        <div>
+          <label for="fb-email" class="block text-xs font-semibold text-lumina-navy mb-1.5">E-mail <span class="font-normal text-lumina-slate">(opcional)</span></label>
+          <input id="fb-email" type="email" placeholder="voce@exemplo.com" class="w-full px-3.5 py-2.5 rounded-xl bg-lumina-bg border border-slate-200 text-xs text-lumina-navy focus:outline-none focus:ring-2 focus:ring-lumina-blue/40" />
+        </div>
+
+        <div id="fb-status" class="hidden text-xs font-medium px-3.5 py-2.5 rounded-xl"></div>
+
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" id="cancel-feedback-btn" class="px-4 py-2.5 rounded-full text-xs font-semibold text-lumina-slate hover:bg-slate-100 transition-colors">
+            Cancelar
+          </button>
+          <button type="submit" id="submit-feedback-btn" class="px-5 py-2.5 rounded-full text-xs font-semibold bg-lumina-gradient text-white shadow-sm hover:opacity-95 transition-all">
+            Enviar sugestão
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- DOWNLOAD MODAL -->
   <div id="download-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-lumina-navy/40 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="bg-white rounded-3xl max-w-md w-full p-7 shadow-2xl border border-slate-100 relative">
@@ -1279,6 +1342,81 @@
     closeModalBtn.addEventListener('click', closeModal);
     modal.addEventListener('click', (e) => {
       if (e.target === modal) closeModal();
+    });
+
+    // Feedback / Suggestions Modal Logic
+    // Cole aqui a URL do Formspree / Webhook quando estiver pronta:
+    const FEEDBACK_WEBHOOK_URL = '';
+    const feedbackModal = document.getElementById('feedback-modal');
+    const openFeedbackBtn = document.getElementById('open-feedback-btn');
+    const closeFeedbackBtn = document.getElementById('close-feedback-btn');
+    const cancelFeedbackBtn = document.getElementById('cancel-feedback-btn');
+    const feedbackModalForm = document.getElementById('feedback-modal-form');
+    const fbStatus = document.getElementById('fb-status');
+    const submitFeedbackBtn = document.getElementById('submit-feedback-btn');
+
+    function openFeedbackModal() {
+      fbStatus.classList.add('hidden');
+      feedbackModal.classList.remove('hidden');
+      feedbackModal.classList.add('flex');
+    }
+
+    function closeFeedbackModal() {
+      feedbackModal.classList.add('hidden');
+      feedbackModal.classList.remove('flex');
+    }
+
+    openFeedbackBtn.addEventListener('click', openFeedbackModal);
+    closeFeedbackBtn.addEventListener('click', closeFeedbackModal);
+    cancelFeedbackBtn.addEventListener('click', closeFeedbackModal);
+    feedbackModal.addEventListener('click', (e) => {
+      if (e.target === feedbackModal) closeFeedbackModal();
+    });
+
+    feedbackModalForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const type = document.getElementById('fb-type').value;
+      const area = document.getElementById('fb-area').value;
+      const message = document.getElementById('fb-message').value.trim();
+      const email = document.getElementById('fb-email').value.trim();
+
+      if (!message) return;
+
+      const payload = {
+        type,
+        area,
+        message,
+        email: email || undefined,
+        source: 'lumina-website',
+        createdAt: new Date().toISOString()
+      };
+
+      fbStatus.classList.remove('hidden', 'bg-rose-500/10', 'text-rose-500', 'bg-emerald-500/10', 'text-emerald-600');
+
+      if (!FEEDBACK_WEBHOOK_URL.trim()) {
+        fbStatus.textContent = 'Sugestão registrada! (Webhook ainda será conectado pelo administrador.)';
+        fbStatus.classList.add('bg-emerald-500/10', 'text-emerald-600');
+        feedbackModalForm.reset();
+        return;
+      }
+
+      submitFeedbackBtn.disabled = true;
+      try {
+        const res = await fetch(FEEDBACK_WEBHOOK_URL.trim(), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        fbStatus.textContent = 'Sugestão enviada com sucesso! Obrigado pelo feedback.';
+        fbStatus.classList.add('bg-emerald-500/10', 'text-emerald-600');
+        feedbackModalForm.reset();
+      } catch (err) {
+        fbStatus.textContent = 'Não foi possível enviar agora. Tente novamente em instantes.';
+        fbStatus.classList.add('bg-rose-500/10', 'text-rose-500');
+      } finally {
+        submitFeedbackBtn.disabled = false;
+      }
     });
 
     // Smooth Scroll Reveal (Intersection Observer)

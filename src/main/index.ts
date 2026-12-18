@@ -9,6 +9,8 @@ import { AIService, type SendMessagePayload } from './ai/aiService'
 import { UpdaterService } from './updater'
 import { checkBookmarkUrlStatus, normalizeBookmarkUrl } from './bookmarks/linkChecker'
 import { translateSingleTextToPtBr } from './translator/translatorService'
+import { sendFeedback } from './feedback/feedbackService'
+import type { FeedbackPayload } from '@shared/types'
 
 let mainWindow: BrowserWindow | null = null
 let storage: StorageService
@@ -223,6 +225,9 @@ function registerIpcHandlers(): void {
   ipcMain.handle(IPC.UPDATE_GET_STATUS, () => updater.getStatus())
   ipcMain.handle(IPC.UPDATE_CHECK, () => updater.check())
   ipcMain.handle(IPC.UPDATE_INSTALL, () => updater.install())
+
+  // Feedback & Suggestions
+  ipcMain.handle(IPC.FEEDBACK_SEND, (_e, payload: FeedbackPayload) => sendFeedback(payload))
 
   // Window Controls
   ipcMain.handle(IPC.WINDOW_MINIMIZE, () => mainWindow?.minimize())

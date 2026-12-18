@@ -8,6 +8,7 @@ import {
   Globe,
   Languages,
   Loader2,
+  MessageSquarePlus,
   Minus,
   PanelLeft,
   PanelRight,
@@ -44,6 +45,7 @@ export const TopChrome: React.FC<TopChromeProps> = ({
     toggleAiPanel,
     setSettingsOpen,
     setTranslateModalOpen,
+    setFeedbackModalOpen,
     setSettings
   } = useBrowserStore()
 
@@ -401,6 +403,15 @@ export const TopChrome: React.FC<TopChromeProps> = ({
                 by BookmarkPro
               </span>
             </span>
+          </button>
+
+          <button
+            onClick={() => setFeedbackModalOpen(true)}
+            className="p-1.5 rounded-lg text-lunuba-muted hover:bg-lunuba-surface hover:text-lunuba-ink transition-colors"
+            title="Enviar sugestão ou feedback"
+            aria-label="Enviar sugestão ou feedback"
+          >
+            <MessageSquarePlus className="w-4 h-4" />
           </button>
 
           <button

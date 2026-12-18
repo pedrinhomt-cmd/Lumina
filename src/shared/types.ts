@@ -121,3 +121,18 @@ export interface StreamEvent {
   text?: string
   error?: string
 }
+
+export type FeedbackType = 'feature' | 'improvement' | 'feedback'
+
+export interface FeedbackPayload {
+  type: FeedbackType
+  area: string
+  message: string
+  email?: string
+}
+
+export interface FeedbackResponse {
+  ok: boolean
+  mode: 'remote' | 'local'
+  message: string
+}

@@ -8,6 +8,7 @@ import { SettingsModal } from './components/SettingsModal'
 import { BookmarkProView, normalizeUrlKey } from './components/BookmarkProView'
 import { QuickBookmarkModal } from './components/QuickBookmarkModal'
 import { TranslateModal } from './components/TranslateModal'
+import { FeedbackModal } from './components/FeedbackModal'
 
 function computeRootFontSizePercent(uiScale: UiScaleOption | undefined): number {
   if (typeof uiScale === 'number') {
@@ -36,6 +37,7 @@ export default function App(): React.ReactElement {
     isSettingsOpen,
     isQuickBookmarkOpen,
     isTranslateModalOpen,
+    isFeedbackModalOpen,
     setTabState,
     setProfiles,
     setSkills,
@@ -317,6 +319,7 @@ export default function App(): React.ReactElement {
       </div>
 
       {isTranslateModalOpen && <TranslateModal />}
+      {isFeedbackModalOpen && <FeedbackModal />}
       {isQuickBookmarkOpen && <QuickBookmarkModal />}
       {isSettingsOpen && <SettingsModal />}
     </div>

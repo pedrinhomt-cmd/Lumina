@@ -5,6 +5,8 @@ import type {
   BookmarkCategory,
   BookmarkLinkStatus,
   ChatMessage,
+  FeedbackPayload,
+  FeedbackResponse,
   LayoutBounds,
   PageContext,
   ProfileBookmarksData,
@@ -173,6 +175,10 @@ const lunubaApi = {
       ipcRenderer.on(IPC.UPDATE_STATUS, listener)
       return () => ipcRenderer.removeListener(IPC.UPDATE_STATUS, listener)
     }
+  },
+  feedback: {
+    send: (payload: FeedbackPayload): Promise<FeedbackResponse> =>
+      ipcRenderer.invoke(IPC.FEEDBACK_SEND, payload)
   },
   window: {
     minimize: (): Promise<void> => ipcRenderer.invoke(IPC.WINDOW_MINIMIZE),

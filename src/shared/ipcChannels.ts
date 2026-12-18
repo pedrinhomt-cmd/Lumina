@@ -57,6 +57,9 @@ export const IPC = {
   UPDATE_CHECK: 'update:check',
   UPDATE_INSTALL: 'update:install',
 
+  // Feedback & Suggestions
+  FEEDBACK_SEND: 'feedback:send',
+
   // Window controls (frameless / custom Windows titlebar)
   WINDOW_MINIMIZE: 'window:minimize',
   WINDOW_MAXIMIZE: 'window:maximize',
