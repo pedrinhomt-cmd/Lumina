@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-18T04:15:09.004Z",
-  "latestVersion": "v0.1.15",
+  "generatedAt": "2026-12-18T04:29:16.404Z",
+  "latestVersion": "v0.1.16",
   "tools": [
     "Geral",
     "IA / Painel Lateral",
@@ -31,8 +31,24 @@
         "Lumina Mascot"
       ],
       "versions": [],
-      "count": 8,
+      "count": 10,
       "items": [
+        {
+          "hash": "7814cad",
+          "category": "melhoria",
+          "tools": [
+            "Geral"
+          ],
+          "title": "Merge branch 'main' of https://github.com/pedrinhomt-cmd/Lumina"
+        },
+        {
+          "hash": "68524da",
+          "category": "novo",
+          "tools": [
+            "IA / Painel Lateral"
+          ],
+          "title": "keep tool strip visible and support sticky active tool mode"
+        },
         {
           "hash": "4295310",
           "category": "melhoria",
