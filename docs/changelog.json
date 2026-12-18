@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-18T04:29:16.404Z",
-  "latestVersion": "v0.1.16",
+  "generatedAt": "2026-12-18T04:42:45.108Z",
+  "latestVersion": "v0.1.17",
   "tools": [
     "Geral",
     "IA / Painel Lateral",
@@ -31,8 +31,24 @@
         "Lumina Mascot"
       ],
       "versions": [],
-      "count": 10,
+      "count": 12,
       "items": [
+        {
+          "hash": "a621faf",
+          "category": "melhoria",
+          "tools": [
+            "Geral"
+          ],
+          "title": "Merge branch 'main' of https://github.com/pedrinhomt-cmd/Lumina"
+        },
+        {
+          "hash": "7d4bb67",
+          "category": "novo",
+          "tools": [
+            "IA / Painel Lateral"
+          ],
+          "title": "add full conversational page inspection and interaction tools"
+        },
         {
           "hash": "7814cad",
           "category": "melhoria",
