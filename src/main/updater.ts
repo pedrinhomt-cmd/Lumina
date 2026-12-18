@@ -3,7 +3,7 @@ import { autoUpdater } from 'electron-updater'
 import { IPC } from '@shared/ipcChannels'
 import type { UpdateStatus } from '@shared/types'
 
-const CHECK_INTERVAL_MS = 4 * 60 * 60 * 1000 // a cada 4 horas
+const CHECK_INTERVAL_MS = 15 * 60 * 1000 // a cada 15 minutos
 const FIRST_CHECK_DELAY_MS = 8 * 1000
 
 /**

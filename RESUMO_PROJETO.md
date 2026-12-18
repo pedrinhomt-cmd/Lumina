@@ -12,10 +12,14 @@
     - package.json
     - postcss.config.js
     - Publicar-Atualizacao.bat
+    - RESUMO_PROJETO.md
     - tailwind.config.js
     - tsconfig.json
     - tsconfig.node.json
     - tsconfig.web.json
+    - .github/
+        - workflows/
+            - release.yml
     - dist/
     - node_modules/
     - out/
