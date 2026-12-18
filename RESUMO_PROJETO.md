@@ -21,6 +21,8 @@
         - workflows/
             - release.yml
     - dist/
+    - docs/
+        - index.html
     - node_modules/
     - out/
     - release/
