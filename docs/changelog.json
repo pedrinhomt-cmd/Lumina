@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-18T03:26:43.923Z",
-  "latestVersion": "v0.1.10",
+  "generatedAt": "2026-12-18T03:47:03.377Z",
+  "latestVersion": "v0.1.11",
   "tools": [
     "Geral",
     "IA / Painel Lateral",
@@ -14,9 +14,34 @@
     "Busca Semântica no Histórico",
     "Rotinas & Monitoramento",
     "Perfis & Privacidade",
+    "Lumina Mascot",
     "Configurações & Privacidade"
   ],
   "days": [
+    {
+      "date": "2026-12-18",
+      "dateLabel": "18 de dezembro de 2026",
+      "categories": [
+        "novo"
+      ],
+      "tools": [
+        "IA / Painel Lateral",
+        "Lumina Mascot"
+      ],
+      "versions": [],
+      "count": 1,
+      "items": [
+        {
+          "hash": "60d971f",
+          "category": "novo",
+          "tools": [
+            "IA / Painel Lateral",
+            "Lumina Mascot"
+          ],
+          "title": "add interactive mouse-tracking Lumina mascot and floating pill UI"
+        }
+      ]
+    },
     {
       "date": "2026-12-17",
       "dateLabel": "17 de dezembro de 2026",
