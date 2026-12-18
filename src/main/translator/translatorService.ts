@@ -1,10 +1,12 @@
-import type { WebContents } from 'electron'
+import { net, type WebContents } from 'electron'
 
+const CLIENTS5_ENDPOINT =
+  'https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=auto&tl=pt'
 const GTX_ENDPOINT =
   'https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=pt&dt=t'
 const BATCH_DELIMITER = '\n⌘9182⌘\n'
 const BATCH_SPLIT_REGEX = /\s*⌘9182⌘\s*/
-const MAX_BATCH_CHARS = 2800
+const MAX_BATCH_CHARS = 2400
 const MAX_CACHE_ENTRIES = 5000
 
 const translationCache = new Map<string, { translated: string; lang: string }>()
@@ -39,16 +41,41 @@ export const LANGUAGE_NAMES_PT: Record<string, string> = {
   pt: 'Português'
 }
 
-async function requestGtx(text: string): Promise<{ translated: string; detectedLang: string }> {
+async function requestClients5(text: string): Promise<{ translated: string; detectedLang: string }> {
   const body = new URLSearchParams({ q: text }).toString()
-  const res = await fetch(GTX_ENDPOINT, {
+  const res = await net.fetch(CLIENTS5_ENDPOINT, {
     method: 'POST',
     headers: {
-      'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
-      'User-Agent':
-        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36'
+      'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'
     },
     body
+  })
+
+  if (!res.ok) {
+    throw new Error(`Falha HTTP ${res.status} (clients5)`)
+  }
+
+  const data = (await res.json()) as unknown
+  if (Array.isArray(data) && Array.isArray(data[0])) {
+    const translated = typeof data[0][0] === 'string' ? data[0][0] : text
+    const detectedLang = typeof data[0][1] === 'string' ? data[0][1] : 'auto'
+    return { translated, detectedLang }
+  }
+  if (Array.isArray(data) && typeof data[0] === 'string') {
+    return { translated: data[0], detectedLang: 'auto' }
+  }
+  throw new Error('Formato inesperado na resposta clients5')
+}
+
+async function requestGtx(text: string): Promise<{ translated: string; detectedLang: string }> {
+  const useGet = text.length <= 1600
+  const url = useGet ? `${GTX_ENDPOINT}&q=${encodeURIComponent(text)}` : GTX_ENDPOINT
+  const res = await net.fetch(url, {
+    method: useGet ? 'GET' : 'POST',
+    headers: useGet
+      ? undefined
+      : { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+    body: useGet ? undefined : new URLSearchParams({ q: text }).toString()
   })
 
   if (!res.ok) {
@@ -59,6 +86,20 @@ async function requestGtx(text: string): Promise<{ translated: string; detectedL
   const segments = Array.isArray(data?.[0]) ? data[0].map((seg) => seg?.[0] ?? '').join('') : text
   const detectedLang = typeof data?.[2] === 'string' ? data[2] : 'auto'
   return { translated: segments, detectedLang }
+}
+
+async function requestTranslation(
+  text: string
+): Promise<{ translated: string; detectedLang: string }> {
+  try {
+    return await requestClients5(text)
+  } catch (primaryErr) {
+    try {
+      return await requestGtx(text)
+    } catch {
+      throw primaryErr
+    }
+  }
 }
 
 export async function translateSingleTextToPtBr(
@@ -72,7 +113,7 @@ export async function translateSingleTextToPtBr(
     return { translatedText: cached.translated, detectedLang: cached.lang }
   }
 
-  const { translated, detectedLang } = await requestGtx(trimmed)
+  const { translated, detectedLang } = await requestTranslation(trimmed)
   setCache(trimmed, translated, detectedLang)
   return { translatedText: translated, detectedLang }
 }
@@ -138,8 +179,10 @@ export async function translateBatchToPtBr(
     batches.push({ indices: curIndices, cores: curCores })
   }
 
-  const CONCURRENCY = 4
+  const CONCURRENCY = 2
   let batchCursor = 0
+  let translatedOkCount = uncachedCores.length === 0 ? rawItems.length : 0
+  let lastError: unknown = null
 
   const worker = async (): Promise<void> => {
     while (batchCursor < batches.length) {
@@ -148,7 +191,7 @@ export async function translateBatchToPtBr(
 
       try {
         const joined = batch.cores.join(BATCH_DELIMITER)
-        const { translated, detectedLang: batchLang } = await requestGtx(joined)
+        const { translated, detectedLang: batchLang } = await requestTranslation(joined)
         if (detectedLang === 'auto' && batchLang && batchLang !== 'pt') {
           detectedLang = batchLang
         } else if (detectedLang === 'auto' && batchLang) {
@@ -162,22 +205,25 @@ export async function translateBatchToPtBr(
             const cleanPart = parts[k].trim()
             setCache(w.core, cleanPart, batchLang)
             results[origIdx] = `${w.leading}${cleanPart}${w.trailing}`
+            translatedOkCount++
           })
         } else {
-          // Safe per-item fallback if delimiter count differed
-          await Promise.all(
-            batch.indices.map(async (origIdx) => {
-              const w = wrappers[origIdx]
-              try {
-                const single = await translateSingleTextToPtBr(w.core)
-                results[origIdx] = `${w.leading}${single.translatedText.trim()}${w.trailing}`
-              } catch {
-                results[origIdx] = rawItems[origIdx]
-              }
-            })
-          )
+          // Sequential fallback per item to avoid triggering HTTP 429 rate limits
+          for (const origIdx of batch.indices) {
+            const w = wrappers[origIdx]
+            try {
+              const single = await translateSingleTextToPtBr(w.core)
+              results[origIdx] = `${w.leading}${single.translatedText.trim()}${w.trailing}`
+              translatedOkCount++
+            } catch (err) {
+              lastError = err
+              results[origIdx] = rawItems[origIdx]
+            }
+          }
         }
-      } catch {
+      } catch (err) {
+        lastError = err
+        console.error('[Translator] Batch failed:', err)
         batch.indices.forEach((origIdx) => {
           results[origIdx] = rawItems[origIdx]
         })
@@ -190,6 +236,10 @@ export async function translateBatchToPtBr(
     workers.push(worker())
   }
   await Promise.all(workers)
+
+  if (uncachedCores.length > 0 && translatedOkCount === 0 && lastError) {
+    throw lastError
+  }
 
   return { translations: results, detectedLang }
 }
