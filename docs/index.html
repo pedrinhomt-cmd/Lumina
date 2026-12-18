@@ -128,16 +128,18 @@
       padding: 0 24px;
     }
 
-    /* Scroll Progress Bar */
+    /* Scroll Progress Bar (GPU transform, zero layout thrashing) */
     .scroll-progress {
       position: fixed;
       top: 0;
       left: 0;
+      right: 0;
       height: 2px;
-      width: 0%;
+      transform-origin: left center;
+      transform: scaleX(0);
       background: var(--accent);
       z-index: 60;
-      transition: width 0.08s linear;
+      will-change: transform;
     }
 
     /* Dia-style Floating Pill Header */
@@ -1014,7 +1016,7 @@
     </section>
 
     <!-- CENA 2: O PICO — NAVEGAÇÃO DUPLA INTERATIVA -->
-    <section id="pico" data-fx-fixa data-fx-altura="4" data-fx-etapas="3">
+    <section id="pico" data-fx-fixa data-fx-altura="2.2" data-fx-etapas="3">
       <div class="fx-palco">
         <div class="peak-stage">
           <div class="peak-top">
@@ -1078,7 +1080,7 @@
     </section>
 
     <!-- CENA 3: TRILHO HORIZONTAL -->
-    <section id="ferramentas" data-fx-fixa data-fx-altura="3">
+    <section id="ferramentas" data-fx-fixa data-fx-altura="2.2">
       <div class="fx-palco">
         <div class="track-stage">
           <div class="track-header">
@@ -1446,16 +1448,31 @@
       applySiteTheme(isDark ? 'light' : 'dark');
     });
 
-    // Top Scroll Progress Bar + First-Fold Floating Horizon Dock
+    // Top Scroll Progress Bar + First-Fold Floating Horizon Dock (GPU-only)
     const scrollProgressEl = document.getElementById('scroll-progress');
     const floatingHorizonDock = document.getElementById('floating-horizon-dock');
-    window.addEventListener('scroll', () => {
+    let scrollTicking = false;
+
+    function onScrollFrame() {
+      scrollTicking = false;
       const h = document.documentElement;
       const max = h.scrollHeight - h.clientHeight;
-      const pct = max > 0 ? (h.scrollTop / max) * 100 : 0;
-      if (scrollProgressEl) scrollProgressEl.style.width = `${pct.toFixed(1)}%`;
+      const ratio = max > 0 ? Math.min(1, Math.max(0, h.scrollTop / max)) : 0;
+      if (scrollProgressEl) scrollProgressEl.style.transform = `scaleX(${ratio.toFixed(4)})`;
       if (floatingHorizonDock) {
-        floatingHorizonDock.classList.toggle('is-hidden', window.scrollY > 220);
+        floatingHorizonDock.classList.toggle('is-hidden', window.scrollY > 180);
+      }
+      if (peakSection && (!manualPeakLock || Date.now() > manualPeakLock)) {
+        const prog = parseFloat(peakSection.style.getPropertyValue('--progresso')) || 0;
+        const step = prog < 0.34 ? 1 : prog < 0.68 ? 2 : 3;
+        renderPeakStep(step);
+      }
+    }
+
+    window.addEventListener('scroll', () => {
+      if (!scrollTicking) {
+        scrollTicking = true;
+        requestAnimationFrame(onScrollFrame);
       }
     }, { passive: true });
 
@@ -1563,15 +1580,7 @@
       peakLiveInput.value = '';
     });
 
-    function syncPeakWithScroll() {
-      if (peakSection && (!manualPeakLock || Date.now() > manualPeakLock)) {
-        const prog = parseFloat(getComputedStyle(peakSection).getPropertyValue('--progresso')) || 0;
-        const step = prog < 0.34 ? 1 : prog < 0.68 ? 2 : 3;
-        renderPeakStep(step);
-      }
-      requestAnimationFrame(syncPeakWithScroll);
-    }
-    requestAnimationFrame(syncPeakWithScroll);
+    // Sincronizado via onScrollFrame acima (sem getComputedStyle em loop)
 
     // FAQ Accordion
     document.querySelectorAll('.faq-trigger').forEach((trigger) => {
