@@ -4,6 +4,7 @@ directories:
   output: release
 files:
   - out/**/*
+  - build/icon.png
   - package.json
 publish:
   provider: github
@@ -13,11 +14,13 @@ publish:
 win:
   target:
     - nsis
-  signAndEditExecutable: false
+  icon: build/icon.ico
 nsis:
   oneClick: true
   perMachine: false
   createDesktopShortcut: true
   createStartMenuShortcut: true
   shortcutName: Lumina
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
   artifactName: Lumina-Setup-${version}.${ext}

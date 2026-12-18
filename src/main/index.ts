@@ -34,9 +34,10 @@ function createWindow(): void {
     height: initialHeight,
     minWidth: Math.min(600, workWidth),
     minHeight: Math.min(460, workHeight),
-    frame: false,
+        frame: false,
     backgroundColor: '#FAF9F5',
     title: 'Lumina',
+    icon: join(__dirname, '../../build/icon.png'),
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       contextIsolation: true,

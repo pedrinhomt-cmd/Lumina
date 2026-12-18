@@ -22,6 +22,10 @@
     - .github/
         - workflows/
             - release.yml
+    - build/
+        - icon.ico
+        - icon.png
+        - icon.svg
     - dist/
     - docs/
         - changelog.json
