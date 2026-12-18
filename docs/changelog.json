@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-18T04:03:18.694Z",
-  "latestVersion": "v0.1.13",
+  "generatedAt": "2026-12-18T04:11:00.696Z",
+  "latestVersion": "v0.1.14",
   "tools": [
     "Geral",
     "IA / Painel Lateral",
@@ -31,8 +31,24 @@
         "Lumina Mascot"
       ],
       "versions": [],
-      "count": 4,
+      "count": 6,
       "items": [
+        {
+          "hash": "bf0b317",
+          "category": "melhoria",
+          "tools": [
+            "Geral"
+          ],
+          "title": "Merge branch 'main' of https://github.com/pedrinhomt-cmd/Lumina"
+        },
+        {
+          "hash": "ce68d88",
+          "category": "novo",
+          "tools": [
+            "IA / Painel Lateral"
+          ],
+          "title": "inject full Lumina browser memory and tool status into AI chat context"
+        },
         {
           "hash": "642adfd",
           "category": "melhoria",
