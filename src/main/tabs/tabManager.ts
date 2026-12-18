@@ -85,7 +85,7 @@ export class TabManager {
 
     const info: TabInfo = {
       id,
-      title: isBookmarks ? 'BookmarkPro — Favoritos' : 'Nova aba',
+      title: isBookmarks ? 'Favorito by BookmarkPro' : 'Nova aba',
       url,
       favicon: '',
       isLoading: !isBookmarks,
@@ -409,7 +409,7 @@ export class TabManager {
         target.view.webContents.stop()
       }
       target.info.url = LUMINA_BOOKMARKS_URL
-      target.info.title = 'BookmarkPro — Favoritos'
+      target.info.title = 'Favorito by BookmarkPro'
       target.info.favicon = ''
       target.info.isLoading = false
       this.broadcastState()

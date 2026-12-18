@@ -388,14 +388,14 @@ export const TopChrome: React.FC<TopChromeProps> = ({
                 ? 'bg-lunuba-goldSoft text-[#9A740E] border-lunuba-gold/40 shadow-sm'
                 : 'bg-white text-lunuba-ink border-lunuba-border hover:bg-lunuba-surface'
             }`}
-            title="Abrir BookmarkPro — Gerenciador de Favoritos (Alt+B)"
+            title="Abrir Favorito by BookmarkPro (Alt+B)"
           >
             <Bookmark
               className={`w-3.5 h-3.5 ${
                 isBookmarksTab ? 'text-lunuba-gold fill-lunuba-gold' : 'text-lunuba-gold'
               }`}
             />
-            <span className="hidden lg:inline">Favoritos</span>
+            <span className="hidden lg:inline">Favorito by BookmarkPro</span>
           </button>
 
           <button

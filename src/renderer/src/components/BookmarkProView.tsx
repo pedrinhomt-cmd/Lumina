@@ -978,7 +978,7 @@ export const BookmarkProView: React.FC = () => {
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="font-serif font-semibold text-base text-lunuba-ink leading-tight">
-                  BookmarkPro
+                  Favorito by BookmarkPro
                 </h1>
                 {activeProfile && (
                   <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[0.68rem] font-medium bg-lunuba-surface border border-lunuba-border text-lunuba-ink">
