@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-18T04:42:45.108Z",
-  "latestVersion": "v0.1.17",
+  "generatedAt": "2026-12-18T14:45:30.538Z",
+  "latestVersion": "v0.1.18",
   "tools": [
     "Geral",
     "IA / Painel Lateral",
@@ -31,8 +31,24 @@
         "Lumina Mascot"
       ],
       "versions": [],
-      "count": 12,
+      "count": 14,
       "items": [
+        {
+          "hash": "3ac32a3",
+          "category": "melhoria",
+          "tools": [
+            "Geral"
+          ],
+          "title": "Merge branch 'main' of https://github.com/pedrinhomt-cmd/Lumina"
+        },
+        {
+          "hash": "fbd28b9",
+          "category": "melhoria",
+          "tools": [
+            "IA / Painel Lateral"
+          ],
+          "title": "preserve thoughtSignature on functionCall parts, add 503 fallback, and allow login password selector"
+        },
         {
           "hash": "a621faf",
           "category": "melhoria",
