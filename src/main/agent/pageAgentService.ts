@@ -160,7 +160,19 @@ export async function executePageAgentSteps(
           el.scrollIntoView({ block: 'center', behavior: 'instant' });
           if (step.action === 'fill') {
             el.focus();
-            el.value = step.value ?? '';
+            const nextVal = step.value ?? '';
+            const proto =
+              el instanceof HTMLTextAreaElement
+                ? window.HTMLTextAreaElement.prototype
+                : el instanceof HTMLSelectElement
+                  ? window.HTMLSelectElement.prototype
+                  : window.HTMLInputElement.prototype;
+            const nativeSetter = Object.getOwnPropertyDescriptor(proto, 'value')?.set;
+            if (nativeSetter) {
+              nativeSetter.call(el, nextVal);
+            } else {
+              el.value = nextVal;
+            }
             el.dispatchEvent(new Event('input', { bubbles: true }));
             el.dispatchEvent(new Event('change', { bubbles: true }));
             return { ok: true, log: 'Preenchido: ' + step.description };
