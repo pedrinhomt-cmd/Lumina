@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-18T14:45:30.538Z",
-  "latestVersion": "v0.1.18",
+  "generatedAt": "2026-12-18T16:50:46.032Z",
+  "latestVersion": "v0.1.19",
   "tools": [
     "Geral",
     "IA / Painel Lateral",
@@ -22,8 +22,8 @@
       "date": "2026-12-18",
       "dateLabel": "18 de dezembro de 2026",
       "categories": [
-        "melhoria",
-        "novo"
+        "novo",
+        "melhoria"
       ],
       "tools": [
         "Geral",
@@ -31,8 +31,16 @@
         "Lumina Mascot"
       ],
       "versions": [],
-      "count": 14,
+      "count": 15,
       "items": [
+        {
+          "hash": "bc42b69",
+          "category": "novo",
+          "tools": [
+            "Geral"
+          ],
+          "title": "add official Lumina Windows app icon from website logo"
+        },
         {
           "hash": "3ac32a3",
           "category": "melhoria",
