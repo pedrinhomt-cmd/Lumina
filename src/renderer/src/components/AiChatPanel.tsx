@@ -145,6 +145,7 @@ export const AiChatPanel: React.FC<AiChatPanelProps> = ({ onSendPrompt }) => {
   const [input, setInput] = useState('')
   const [isInputFocused, setIsInputFocused] = useState(false)
   const [showTabPicker, setShowTabPicker] = useState(false)
+  const [activeToolMode, setActiveToolMode] = useState<string | null>(null)
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
@@ -169,15 +170,28 @@ export const AiChatPanel: React.FC<AiChatPanelProps> = ({ onSendPrompt }) => {
     if (!trimmed || isStreaming) return
     setInput('')
     setShowTabPicker(false)
-    await onSendPrompt(trimmed)
+    const finalPrompt =
+      activeToolMode && !trimmed.startsWith('/') ? `${activeToolMode} ${trimmed}` : trimmed
+    await onSendPrompt(finalPrompt)
   }
 
   const handleRunSkill = async (skill: Skill): Promise<void> => {
     if (isStreaming) return
+    setActiveToolMode(null)
     if (skill.requiresPageContext && !includeActiveTab) {
       setIncludeActiveTab(true)
     }
     await onSendPrompt(`${skill.command} — ${skill.prompt}`)
+  }
+
+  const handleSelectToolShortcut = (cmd: string, sticky: boolean): void => {
+    if (sticky) {
+      setActiveToolMode((prev) => (prev === cmd ? null : cmd))
+      textareaRef.current?.focus()
+    } else {
+      setActiveToolMode(null)
+      void onSendPrompt(cmd)
+    }
   }
 
   const mascotMood = isStreaming
@@ -277,29 +291,35 @@ export const AiChatPanel: React.FC<AiChatPanelProps> = ({ onSendPrompt }) => {
             {/* Chat-native Tool Shortcuts */}
             <div className="w-full mt-3 pt-3 border-t border-lunuba-border/60 flex flex-wrap justify-center gap-1.5">
               {[
-                { cmd: '/agir ', label: 'Agir na página', fillOnly: true },
-                { cmd: '/extrair', label: 'Extrair Markdown', fillOnly: false },
-                { cmd: '/historico ', label: 'Buscar histórico', fillOnly: true },
-                { cmd: '/rotinas', label: 'Rotinas', fillOnly: false },
-                { cmd: '/traduzir-pagina', label: 'Traduzir aba (Alt+T)', fillOnly: false }
-              ].map((tool) => (
-                <button
-                  key={tool.cmd}
-                  type="button"
-                  onClick={() => {
-                    if (tool.fillOnly) {
-                      setInput(tool.cmd)
-                      textareaRef.current?.focus()
-                    } else {
-                      void onSendPrompt(tool.cmd)
-                    }
-                  }}
-                  className="px-2.5 py-1 rounded-full bg-lunuba-surface/80 border border-lunuba-border hover:border-lunuba-gold text-[0.68rem] text-lunuba-ink flex items-center gap-1 transition-colors"
-                >
-                  <span className="font-mono text-[#9A740E] font-semibold">{tool.cmd.trim()}</span>
-                  <span>{tool.label}</span>
-                </button>
-              ))}
+                { cmd: '/agir', label: 'Agir na página', sticky: true },
+                { cmd: '/extrair', label: 'Extrair Markdown', sticky: false },
+                { cmd: '/historico', label: 'Buscar histórico', sticky: true },
+                { cmd: '/rotinas', label: 'Rotinas', sticky: true },
+                { cmd: '/traduzir-pagina', label: 'Traduzir aba (Alt+T)', sticky: false }
+              ].map((tool) => {
+                const isActive = activeToolMode === tool.cmd
+                return (
+                  <button
+                    key={tool.cmd}
+                    type="button"
+                    onClick={() => handleSelectToolShortcut(tool.cmd, tool.sticky)}
+                    className={`px-2.5 py-1 rounded-full border text-[0.68rem] flex items-center gap-1 transition-colors ${
+                      isActive
+                        ? 'bg-lunuba-ink text-lunuba-bg border-lunuba-ink'
+                        : 'bg-lunuba-surface/80 border-lunuba-border hover:border-lunuba-gold text-lunuba-ink'
+                    }`}
+                  >
+                    <span
+                      className={`font-mono font-semibold ${
+                        isActive ? 'text-lunuba-goldLight' : 'text-[#9A740E]'
+                      }`}
+                    >
+                      {tool.cmd}
+                    </span>
+                    <span>{tool.label}</span>
+                  </button>
+                )
+              })}
             </div>
           </div>
         ) : (
@@ -399,9 +419,33 @@ export const AiChatPanel: React.FC<AiChatPanelProps> = ({ onSendPrompt }) => {
           </div>
         )}
 
-        {/* Skills Strip (when chat has messages) */}
-        {messages.length > 0 && skills.length > 0 && (
+        {/* Skills & Tools Strip (always visible when chat has messages) */}
+        {messages.length > 0 && (
           <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+            {[
+              { cmd: '/agir', sticky: true },
+              { cmd: '/extrair', sticky: false },
+              { cmd: '/historico', sticky: true },
+              { cmd: '/rotinas', sticky: true },
+              { cmd: '/traduzir-pagina', sticky: false }
+            ].map((tool) => {
+              const isActive = activeToolMode === tool.cmd
+              return (
+                <button
+                  key={tool.cmd}
+                  type="button"
+                  disabled={isStreaming}
+                  onClick={() => handleSelectToolShortcut(tool.cmd, tool.sticky)}
+                  className={`px-2.5 py-1 rounded-full border text-[0.7rem] font-mono shrink-0 transition-colors disabled:opacity-50 ${
+                    isActive
+                      ? 'bg-lunuba-ink text-lunuba-goldLight border-lunuba-ink font-semibold'
+                      : 'bg-lunuba-goldSoft/60 border-lunuba-gold/40 hover:border-lunuba-gold text-[#7A5B08]'
+                  }`}
+                >
+                  {tool.cmd}
+                </button>
+              )
+            })}
             {skills.map((skill) => (
               <button
                 key={skill.id}
@@ -414,6 +458,24 @@ export const AiChatPanel: React.FC<AiChatPanelProps> = ({ onSendPrompt }) => {
                 {skill.command}
               </button>
             ))}
+          </div>
+        )}
+
+        {/* Active Sticky Tool Mode Indicator */}
+        {activeToolMode && (
+          <div className="flex items-center justify-between px-2.5 py-1 rounded-xl bg-lunuba-ink text-lunuba-bg text-[0.68rem]">
+            <span>
+              Modo ativo: <strong className="font-mono text-lunuba-goldLight">{activeToolMode}</strong>{' '}
+              — suas mensagens usarão esta ferramenta até você trocar
+            </span>
+            <button
+              type="button"
+              onClick={() => setActiveToolMode(null)}
+              className="p-0.5 rounded hover:bg-white/15 text-lunuba-bg/80"
+              title="Sair do modo"
+            >
+              <X className="w-3 h-3" />
+            </button>
           </div>
         )}
 
