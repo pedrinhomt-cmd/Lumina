@@ -96,3 +96,59 @@
   background: #f2f0e9;
   font-weight: 600;
 }
+
+/* Lumina Mascot animations */
+@keyframes lumina-float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes lumina-shadow {
+  0%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0.22;
+  }
+  50% {
+    transform: scaleX(0.84);
+    opacity: 0.12;
+  }
+}
+
+@keyframes lumina-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.08);
+  }
+}
+
+.animate-lumina-float {
+  animation: lumina-float 3.4s ease-in-out infinite;
+}
+
+.animate-lumina-shadow {
+  animation: lumina-shadow 3.4s ease-in-out infinite;
+}
+
+.animate-lumina-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: lumina-blink 4.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-lumina-float,
+  .animate-lumina-shadow,
+  .animate-lumina-blink {
+    animation: none;
+  }
+}
