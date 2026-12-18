@@ -34,20 +34,13 @@ async function validateAgentTarget(
   return wc
 }
 
-export async function planPageAgentSteps(
+export async function inspectInteractiveElements(
   tabId: string,
-  goal: string,
   tabManager: TabManager,
   storage: StorageService
-): Promise<AgentPlan> {
-  const apiKey = storage.getGeminiApiKey()
-  if (!apiKey) {
-    throw new Error('Configure sua chave da API Gemini nas Configurações para usar o Agente Executor.')
-  }
-
+): Promise<{ url: string; title: string; elements: InteractiveElementSnapshot[] }> {
   const wc = await validateAgentTarget(tabId, tabManager, storage)
-
-  const snapshot = (await wc.executeJavaScript(
+  return (await wc.executeJavaScript(
     `(() => {
       const items = [];
       const els = document.querySelectorAll('input, textarea, select, button, a[href], [role="button"]');
@@ -77,6 +70,20 @@ export async function planPageAgentSteps(
     })()`,
     true
   )) as { url: string; title: string; elements: InteractiveElementSnapshot[] }
+}
+
+export async function planPageAgentSteps(
+  tabId: string,
+  goal: string,
+  tabManager: TabManager,
+  storage: StorageService
+): Promise<AgentPlan> {
+  const apiKey = storage.getGeminiApiKey()
+  if (!apiKey) {
+    throw new Error('Configure sua chave da API Gemini nas Configurações para usar o Agente Executor.')
+  }
+
+  const snapshot = await inspectInteractiveElements(tabId, tabManager, storage)
 
   const settings = storage.getSettings()
   const ai = new GoogleGenAI({ apiKey })

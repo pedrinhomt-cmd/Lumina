@@ -5,12 +5,17 @@ import { IPC } from '@shared/ipcChannels'
 import type { StorageService } from '../storage/store'
 import type { TabManager } from '../tabs/tabManager'
 import { extractTabContext } from '../tabs/contextExtractor'
+import { executePageAgentSteps, inspectInteractiveElements } from '../agent/pageAgentService'
+import { searchHistorySemantic } from '../history/historySearchService'
+import { runRoutine } from '../routines/routineService'
 
 const SYSTEM_INSTRUCTION = `Você é o assistente de IA nativo e agente navegador do Lumina (inspirado no Dia Browser).
 Suas características:
 - Responda no mesmo idioma do usuário (por padrão, Português do Brasil).
 - Seja direto, claro, organizado com Markdown limpo e focado em produtividade.
-- Você PODE navegar de verdade no navegador usando suas ferramentas (open_tab, navigate_tab, close_tab, switch_tab, reload_tab, translate_tab, open_bookmarks). Sempre que o usuário pedir para abrir um site, fechar uma aba, trocar de aba, navegar para uma URL, recarregar ou traduzir, CHAME A FERRAMENTA correspondente imediatamente e depois confirme o que foi feito.
+- Você PODE navegar e interagir de verdade dentro das páginas usando suas ferramentas (open_tab, navigate_tab, close_tab, switch_tab, reload_tab, translate_tab, open_bookmarks, inspect_page, interact_page, search_history, run_routine).
+- Para clicar em botões, preencher campos, rolar ou extrair texto de uma página, chame primeiro inspect_page para obter os seletores reais e depois chame interact_page. Você pode encadear várias ações em sequência na mesma conversa!
+- Nunca interaja com campos de senha ou pagamentos sem o usuário pedir explicitamente.
 - Você TEM acesso real ao contexto do navegador Lumina fornecido na mensagem (lista de abas abertas com seus IDs, histórico de sites acessados hoje e recentes, favoritos do Favorito by BookmarkPro e rotinas salvas). Use esses dados reais para responder perguntas como "quantos sites acessei hoje?", "o que abri mais cedo?" ou "quais favoritos tenho?".
 - Nunca diga que não consegue abrir/fechar abas ou que o Lumina não rastreia histórico.
 - Quando receber o conteúdo de uma ou mais abas do navegador, baseie sua resposta fielmente nesses conteúdos e cite o título da aba quando estiver comparando ou referenciando páginas.
@@ -88,6 +93,65 @@ const BROWSER_TOOLS: FunctionDeclaration[] = [
       type: Type.OBJECT,
       properties: {}
     }
+  },
+  {
+    name: 'inspect_page',
+    description: 'Lista os elementos interativos visíveis (botões, campos, links, selects) da aba ativa ou tabId com seus seletores CSS para que você possa clicar ou preencher.',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        tabId: { type: Type.STRING, description: 'ID opcional da aba.' }
+      }
+    }
+  },
+  {
+    name: 'interact_page',
+    description: 'Executa uma interação real dentro da página: clicar em elemento, preencher campo, rolar a página ou extrair texto.',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        action: {
+          type: Type.STRING,
+          description: 'Tipo de ação: click, fill, scroll ou extract.'
+        },
+        selector: {
+          type: Type.STRING,
+          description: 'Seletor CSS obtido via inspect_page (obrigatório para click e fill).'
+        },
+        value: {
+          type: Type.STRING,
+          description: 'Texto para fill, ou "up"/"down" para scroll.'
+        },
+        description: {
+          type: Type.STRING,
+          description: 'Descrição curta da ação.'
+        },
+        tabId: { type: Type.STRING, description: 'ID opcional da aba.' }
+      },
+      required: ['action']
+    }
+  },
+  {
+    name: 'search_history',
+    description: 'Busca no histórico de navegação do Lumina por termo ou assunto.',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        query: { type: Type.STRING, description: 'Termo ou assunto buscado.' }
+      },
+      required: ['query']
+    }
+  },
+  {
+    name: 'run_routine',
+    description: 'Executa uma rotina de monitoramento salva pelo nome.',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        name: { type: Type.STRING, description: 'Nome da rotina salva.' }
+      },
+      required: ['name']
+    }
   }
 ]
 
@@ -161,7 +225,7 @@ export class AIService {
       try {
         const ai = new GoogleGenAI({ apiKey })
 
-        for (let round = 0; round < 4; round++) {
+        for (let round = 0; round < 8; round++) {
           const responseStream = await ai.models.generateContentStream({
             model: modelName,
             contents,
@@ -279,6 +343,49 @@ export class AIService {
         case 'open_bookmarks': {
           const tab = this.tabManager.openBookmarksTab()
           return { ok: true, tabId: tab.id }
+        }
+        case 'inspect_page': {
+          if (!targetId) return { ok: false, error: 'Nenhuma aba ativa para inspecionar' }
+          const snap = await inspectInteractiveElements(targetId, this.tabManager, this.storage)
+          return { ok: true, ...snap }
+        }
+        case 'interact_page': {
+          if (!targetId) return { ok: false, error: 'Nenhuma aba ativa para interagir' }
+          const action = (typeof args.action === 'string' ? args.action : 'extract') as
+            | 'click'
+            | 'fill'
+            | 'scroll'
+            | 'extract'
+          const res = await executePageAgentSteps(
+            targetId,
+            [
+              {
+                id: 'chat-step',
+                action,
+                selector: typeof args.selector === 'string' ? args.selector : undefined,
+                value: typeof args.value === 'string' ? args.value : undefined,
+                description:
+                  typeof args.description === 'string' ? args.description : `${action} via chat`
+              }
+            ],
+            this.tabManager,
+            this.storage
+          )
+          return { ok: res.ok, logs: res.logs, extractedText: res.extractedText }
+        }
+        case 'search_history': {
+          const query = typeof args.query === 'string' ? args.query : ''
+          const res = await searchHistorySemantic(query, false, this.storage)
+          return { ok: true, entries: res.entries.slice(0, 15) }
+        }
+        case 'run_routine': {
+          const name = typeof args.name === 'string' ? args.name.toLowerCase() : ''
+          const routine = this.storage
+            .getRoutines()
+            .find((r) => r.name.toLowerCase().includes(name))
+          if (!routine) return { ok: false, error: 'Rotina não encontrada' }
+          const ran = await runRoutine(routine.id, this.storage)
+          return { ok: true, name: ran.name, output: ran.lastOutput }
         }
         default:
           return { ok: false, error: `Ferramenta desconhecida: ${name}` }
