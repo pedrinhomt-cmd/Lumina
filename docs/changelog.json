@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-18T03:51:39.265Z",
-  "latestVersion": "v0.1.12",
+  "generatedAt": "2026-12-18T04:03:18.694Z",
+  "latestVersion": "v0.1.13",
   "tools": [
     "Geral",
     "IA / Painel Lateral",
@@ -31,8 +31,24 @@
         "Lumina Mascot"
       ],
       "versions": [],
-      "count": 2,
+      "count": 4,
       "items": [
+        {
+          "hash": "642adfd",
+          "category": "melhoria",
+          "tools": [
+            "Geral"
+          ],
+          "title": "Merge branch 'main' of https://github.com/pedrinhomt-cmd/Lumina"
+        },
+        {
+          "hash": "e199510",
+          "category": "novo",
+          "tools": [
+            "IA / Painel Lateral"
+          ],
+          "title": "integrate /agir, /extrair, /historico, /rotinas, and /traduzir-pagina into chat"
+        },
         {
           "hash": "9293e48",
           "category": "melhoria",
