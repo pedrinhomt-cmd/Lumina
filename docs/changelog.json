@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-18T03:37:30.016Z",
-  "latestVersion": "v0.1.8",
+  "generatedAt": "2026-12-18T03:13:07.822Z",
+  "latestVersion": "v0.1.9",
   "tools": [
     "Geral",
     "IA / Painel Lateral",
@@ -17,21 +17,30 @@
       "date": "2026-12-17",
       "dateLabel": "17 de dezembro de 2026",
       "categories": [
-        "melhoria",
-        "novo"
+        "novo",
+        "melhoria"
       ],
       "tools": [
         "Site Oficial",
-        "Sugestões & Feedback",
         "Abas / Interface",
+        "Sugestões & Feedback",
         "Favorito by BookmarkPro",
         "Tradutor (Alt+T)",
         "Atualizações Automáticas",
         "Configurações & Privacidade"
       ],
       "versions": [],
-      "count": 15,
+      "count": 16,
       "items": [
+        {
+          "hash": "2152cc0",
+          "category": "novo",
+          "tools": [
+            "Site Oficial",
+            "Abas / Interface"
+          ],
+          "title": "add 1-click Markdown and JSON page extractor for AI and agents"
+        },
         {
           "hash": "b9e41a1",
           "category": "melhoria",
