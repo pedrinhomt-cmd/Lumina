@@ -75,6 +75,7 @@
                     - BookmarkProView.tsx
                     - FeedbackModal.tsx
                     - HistorySearchModal.tsx
+                    - LuminaMascot.tsx
                     - PageExtractorModal.tsx
                     - QuickBookmarkModal.tsx
                     - RoutinesModal.tsx

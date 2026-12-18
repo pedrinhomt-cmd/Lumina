@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-18T03:44:23.430Z",
-  "latestVersion": "v0.1.8",
+  "generatedAt": "2026-12-18T03:52:15.845Z",
+  "latestVersion": "v0.1.9",
   "tools": [
     "Geral",
     "IA / Painel Lateral",
@@ -14,6 +14,7 @@
     "Busca Semântica no Histórico",
     "Rotinas & Monitoramento",
     "Perfis & Privacidade",
+    "Lumina Mascot",
     "Configurações & Privacidade"
   ],
   "days": [
@@ -21,21 +22,40 @@
       "date": "2026-12-17",
       "dateLabel": "17 de dezembro de 2026",
       "categories": [
-        "novo",
-        "melhoria"
+        "melhoria",
+        "novo"
       ],
       "tools": [
+        "Geral",
         "Site Oficial",
+        "Configurações & Privacidade",
         "Abas / Interface",
         "Sugestões & Feedback",
         "Favorito by BookmarkPro",
         "Tradutor (Alt+T)",
-        "Atualizações Automáticas",
-        "Configurações & Privacidade"
+        "Atualizações Automáticas"
       ],
       "versions": [],
-      "count": 16,
+      "count": 18,
       "items": [
+        {
+          "hash": "5700638",
+          "category": "melhoria",
+          "tools": [
+            "Geral"
+          ],
+          "title": "Merge branch 'main' of https://github.com/pedrinhomt-cmd/Lumina"
+        },
+        {
+          "hash": "f381320",
+          "category": "novo",
+          "tools": [
+            "Site Oficial",
+            "Configurações & Privacidade",
+            "Abas / Interface"
+          ],
+          "title": "add page agent executor, local MCP/HTTP bridge, semantic history, and routines"
+        },
         {
           "hash": "2152cc0",
           "category": "novo",
