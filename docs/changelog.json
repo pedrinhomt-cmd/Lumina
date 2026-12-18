@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-18T03:52:15.845Z",
-  "latestVersion": "v0.1.9",
+  "generatedAt": "2026-12-18T03:26:43.923Z",
+  "latestVersion": "v0.1.10",
   "tools": [
     "Geral",
     "IA / Painel Lateral",
@@ -14,7 +14,6 @@
     "Busca Semântica no Histórico",
     "Rotinas & Monitoramento",
     "Perfis & Privacidade",
-    "Lumina Mascot",
     "Configurações & Privacidade"
   ],
   "days": [
@@ -39,7 +38,7 @@
       "count": 18,
       "items": [
         {
-          "hash": "5700638",
+          "hash": "e3fcb40",
           "category": "melhoria",
           "tools": [
             "Geral"
