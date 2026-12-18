@@ -55,6 +55,9 @@ export interface AppSettings {
   activeProfileId: string
   uiScale: UiScaleOption
   autoTranslateToPt: boolean
+  localBridgeEnabled?: boolean
+  localBridgePort?: number
+  localBridgeToken?: string
 }
 
 export interface LayoutBounds {
@@ -153,4 +156,40 @@ export interface ExtractedPageData {
     tables: Array<string[][]>
     paragraphs: string[]
   }
+}
+
+export interface AgentStep {
+  id: string
+  action: 'click' | 'fill' | 'scroll' | 'extract'
+  selector?: string
+  value?: string
+  description: string
+}
+
+export interface AgentPlan {
+  goal: string
+  summary: string
+  steps: AgentStep[]
+}
+
+export interface AgentExecResult {
+  ok: boolean
+  logs: string[]
+  extractedText?: string
+}
+
+export interface RoutineItem {
+  id: string
+  name: string
+  urls: string[]
+  prompt: string
+  profileId: string
+  lastRunAt?: number
+  lastOutput?: string
+}
+
+export interface HistorySearchResult {
+  entries: HistoryEntry[]
+  usedAi: boolean
+  aiSummary?: string
 }

@@ -10,6 +10,9 @@ import { QuickBookmarkModal } from './components/QuickBookmarkModal'
 import { TranslateModal } from './components/TranslateModal'
 import { FeedbackModal } from './components/FeedbackModal'
 import { PageExtractorModal } from './components/PageExtractorModal'
+import { AgentActionModal } from './components/AgentActionModal'
+import { HistorySearchModal } from './components/HistorySearchModal'
+import { RoutinesModal } from './components/RoutinesModal'
 
 function computeRootFontSizePercent(uiScale: UiScaleOption | undefined): number {
   if (typeof uiScale === 'number') {
@@ -40,6 +43,9 @@ export default function App(): React.ReactElement {
     isTranslateModalOpen,
     isFeedbackModalOpen,
     isExtractorModalOpen,
+    isAgentModalOpen,
+    isHistoryModalOpen,
+    isRoutinesModalOpen,
     setTabState,
     setProfiles,
     setSkills,
@@ -323,6 +329,9 @@ export default function App(): React.ReactElement {
       {isTranslateModalOpen && <TranslateModal />}
       {isFeedbackModalOpen && <FeedbackModal />}
       {isExtractorModalOpen && <PageExtractorModal />}
+      {isAgentModalOpen && <AgentActionModal />}
+      {isHistoryModalOpen && <HistorySearchModal />}
+      {isRoutinesModalOpen && <RoutinesModal />}
       {isQuickBookmarkOpen && <QuickBookmarkModal />}
       {isSettingsOpen && <SettingsModal />}
     </div>

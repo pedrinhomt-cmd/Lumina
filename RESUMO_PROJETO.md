@@ -38,14 +38,22 @@
         - main/
             - index.ts
             - updater.ts
+            - agent/
+                - pageAgentService.ts
             - ai/
                 - aiService.ts
             - bookmarks/
                 - linkChecker.ts
+            - bridge/
+                - localBridgeServer.ts
             - extractor/
                 - pageExtractorService.ts
             - feedback/
                 - feedbackService.ts
+            - history/
+                - historySearchService.ts
+            - routines/
+                - routineService.ts
             - storage/
                 - store.ts
             - tabs/
@@ -62,11 +70,14 @@
                 - App.tsx
                 - main.tsx
                 - components/
+                    - AgentActionModal.tsx
                     - AiChatPanel.tsx
                     - BookmarkProView.tsx
                     - FeedbackModal.tsx
+                    - HistorySearchModal.tsx
                     - PageExtractorModal.tsx
                     - QuickBookmarkModal.tsx
+                    - RoutinesModal.tsx
                     - SettingsModal.tsx
                     - SidebarTabs.tsx
                     - TopChrome.tsx

@@ -25,6 +25,22 @@ export const IPC = {
   // Structured Page Extractor (Markdown / JSON for AI & Agents)
   TAB_EXTRACT_STRUCTURED: 'tab:extract-structured',
 
+  // Page Agent Executor (with human approval)
+  AGENT_PLAN_STEPS: 'agent:plan-steps',
+  AGENT_EXECUTE_STEPS: 'agent:execute-steps',
+
+  // Semantic History Search
+  HISTORY_SEARCH: 'history:search',
+
+  // Routines & Monitoring
+  ROUTINES_LIST: 'routines:list',
+  ROUTINES_SAVE: 'routines:save',
+  ROUTINES_DELETE: 'routines:delete',
+  ROUTINES_RUN: 'routines:run',
+
+  // Local Bridge (MCP / HTTP API for external agents)
+  BRIDGE_GET_STATUS: 'bridge:get-status',
+
   // Bookmarks (BookmarkPro Native Integration)
   TAB_OPEN_BOOKMARKS: 'tab:open-bookmarks',
   BOOKMARKS_GET: 'bookmarks:get',

@@ -1,5 +1,5 @@
-import React, { useState } from 'react'
-import { ArrowDownToLine, Check, KeyRound, Languages, Loader2, Monitor, RefreshCw, ShieldAlert, X } from 'lucide-react'
+import React, { useEffect, useState } from 'react'
+import { ArrowDownToLine, Check, Copy, KeyRound, Languages, Loader2, Monitor, Plug, RefreshCw, ShieldAlert, X } from 'lucide-react'
 import type { UiScaleOption } from '@shared/types'
 import { useBrowserStore } from '../store/useBrowserStore'
 
@@ -26,8 +26,17 @@ export const SettingsModal: React.FC = () => {
   const [autoTranslateToPt, setAutoTranslateToPt] = useState<boolean>(
     Boolean(settings?.autoTranslateToPt)
   )
+  const [localBridgeEnabled, setLocalBridgeEnabled] = useState<boolean>(
+    Boolean(settings?.localBridgeEnabled)
+  )
+  const [bridgeInfo, setBridgeInfo] = useState<{ running: boolean; port: number; token: string; url: string } | null>(null)
+  const [tokenCopied, setTokenCopied] = useState(false)
   const [blockedText, setBlockedText] = useState((settings?.blockedDomains ?? []).join('\n'))
   const [savedFeedback, setSavedFeedback] = useState(false)
+
+  useEffect(() => {
+    void window.lunuba.bridge.getStatus().then(setBridgeInfo)
+  }, [])
 
   const handleScaleChange = async (rawValue: string): Promise<void> => {
     const nextScale: UiScaleOption =
@@ -53,8 +62,10 @@ export const SettingsModal: React.FC = () => {
       geminiModel: model,
       uiScale,
       autoTranslateToPt,
+      localBridgeEnabled,
       blockedDomains
     })
+    void window.lunuba.bridge.getStatus().then(setBridgeInfo)
 
     setSettings(updated)
     setApiKey('')
@@ -126,6 +137,47 @@ export const SettingsModal: React.FC = () => {
               </p>
             </div>
           </label>
+
+          {/* Local Bridge for External Agents / MCP */}
+          <div className="p-3 rounded-xl bg-white border border-lunuba-border space-y-2">
+            <label className="flex items-start gap-2.5 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={localBridgeEnabled}
+                onChange={(e) => setLocalBridgeEnabled(e.target.checked)}
+                className="mt-0.5 accent-[#D8A71C] rounded"
+              />
+              <div>
+                <span className="flex items-center gap-1.5 text-xs font-semibold text-lunuba-ink">
+                  <Plug className="w-3.5 h-3.5 text-lunuba-gold" />
+                  Ponte Local para Agentes Externos (API / MCP)
+                </span>
+                <p className="text-[0.7rem] text-lunuba-muted mt-0.5">
+                  Permite que agentes locais (127.0.0.1) abram abas, leiam páginas e extraiam Markdown/JSON via Bearer Token.
+                </p>
+              </div>
+            </label>
+            {bridgeInfo && (
+              <div className="pl-6 flex flex-wrap items-center justify-between gap-2 text-[0.68rem] text-lunuba-muted">
+                <span>
+                  {bridgeInfo.running ? '🟢 Ativo em ' : '⚪ '}
+                  <code className="text-lunuba-ink">{bridgeInfo.url}</code>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    void navigator.clipboard.writeText(bridgeInfo.token)
+                    setTokenCopied(true)
+                    setTimeout(() => setTokenCopied(false), 1500)
+                  }}
+                  className="px-2 py-1 rounded-md bg-lunuba-surface border border-lunuba-border text-lunuba-ink hover:border-lunuba-gold flex items-center gap-1"
+                >
+                  {tokenCopied ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+                  <span>{tokenCopied ? 'Token copiado!' : 'Copiar Token'}</span>
+                </button>
+              </div>
+            )}
+          </div>
 
           {/* API Key */}
           <div>

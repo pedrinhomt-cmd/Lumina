@@ -26,6 +26,9 @@ interface BrowserState {
   isTranslateModalOpen: boolean
   isFeedbackModalOpen: boolean
   isExtractorModalOpen: boolean
+  isAgentModalOpen: boolean
+  isHistoryModalOpen: boolean
+  isRoutinesModalOpen: boolean
   includeActiveTab: boolean
   extraContextTabIds: string[]
 
@@ -47,6 +50,9 @@ interface BrowserState {
   setTranslateModalOpen: (open: boolean) => void
   setFeedbackModalOpen: (open: boolean) => void
   setExtractorModalOpen: (open: boolean) => void
+  setAgentModalOpen: (open: boolean) => void
+  setHistoryModalOpen: (open: boolean) => void
+  setRoutinesModalOpen: (open: boolean) => void
   setIncludeActiveTab: (include: boolean) => void
   toggleExtraContextTab: (tabId: string) => void
   clearExtraContextTabs: () => void
@@ -72,6 +78,9 @@ export const useBrowserStore = create<BrowserState>((set, get) => ({
   isTranslateModalOpen: false,
   isFeedbackModalOpen: false,
   isExtractorModalOpen: false,
+  isAgentModalOpen: false,
+  isHistoryModalOpen: false,
+  isRoutinesModalOpen: false,
   includeActiveTab: true,
   extraContextTabIds: [],
 
@@ -104,7 +113,10 @@ export const useBrowserStore = create<BrowserState>((set, get) => ({
       get().isQuickBookmarkOpen ||
       get().isTranslateModalOpen ||
       get().isFeedbackModalOpen ||
-      get().isExtractorModalOpen
+      get().isExtractorModalOpen ||
+      get().isAgentModalOpen ||
+      get().isHistoryModalOpen ||
+      get().isRoutinesModalOpen
     window.lunuba.tabs.setVisibility(!anyModalOpen)
     set({ isSettingsOpen: open })
   },
@@ -115,7 +127,10 @@ export const useBrowserStore = create<BrowserState>((set, get) => ({
       get().isSettingsOpen ||
       get().isTranslateModalOpen ||
       get().isFeedbackModalOpen ||
-      get().isExtractorModalOpen
+      get().isExtractorModalOpen ||
+      get().isAgentModalOpen ||
+      get().isHistoryModalOpen ||
+      get().isRoutinesModalOpen
     window.lunuba.tabs.setVisibility(!anyModalOpen)
     set({ isQuickBookmarkOpen: open })
   },
@@ -126,7 +141,10 @@ export const useBrowserStore = create<BrowserState>((set, get) => ({
       get().isSettingsOpen ||
       get().isQuickBookmarkOpen ||
       get().isFeedbackModalOpen ||
-      get().isExtractorModalOpen
+      get().isExtractorModalOpen ||
+      get().isAgentModalOpen ||
+      get().isHistoryModalOpen ||
+      get().isRoutinesModalOpen
     window.lunuba.tabs.setVisibility(!anyModalOpen)
     set({ isTranslateModalOpen: open })
   },
@@ -137,7 +155,10 @@ export const useBrowserStore = create<BrowserState>((set, get) => ({
       get().isSettingsOpen ||
       get().isQuickBookmarkOpen ||
       get().isTranslateModalOpen ||
-      get().isExtractorModalOpen
+      get().isExtractorModalOpen ||
+      get().isAgentModalOpen ||
+      get().isHistoryModalOpen ||
+      get().isRoutinesModalOpen
     window.lunuba.tabs.setVisibility(!anyModalOpen)
     set({ isFeedbackModalOpen: open })
   },
@@ -148,9 +169,54 @@ export const useBrowserStore = create<BrowserState>((set, get) => ({
       get().isSettingsOpen ||
       get().isQuickBookmarkOpen ||
       get().isTranslateModalOpen ||
-      get().isFeedbackModalOpen
+      get().isFeedbackModalOpen ||
+      get().isAgentModalOpen ||
+      get().isHistoryModalOpen ||
+      get().isRoutinesModalOpen
     window.lunuba.tabs.setVisibility(!anyModalOpen)
     set({ isExtractorModalOpen: open })
+  },
+
+  setAgentModalOpen: (open) => {
+    const anyModalOpen =
+      open ||
+      get().isSettingsOpen ||
+      get().isQuickBookmarkOpen ||
+      get().isTranslateModalOpen ||
+      get().isFeedbackModalOpen ||
+      get().isExtractorModalOpen ||
+      get().isHistoryModalOpen ||
+      get().isRoutinesModalOpen
+    window.lunuba.tabs.setVisibility(!anyModalOpen)
+    set({ isAgentModalOpen: open })
+  },
+
+  setHistoryModalOpen: (open) => {
+    const anyModalOpen =
+      open ||
+      get().isSettingsOpen ||
+      get().isQuickBookmarkOpen ||
+      get().isTranslateModalOpen ||
+      get().isFeedbackModalOpen ||
+      get().isExtractorModalOpen ||
+      get().isAgentModalOpen ||
+      get().isRoutinesModalOpen
+    window.lunuba.tabs.setVisibility(!anyModalOpen)
+    set({ isHistoryModalOpen: open })
+  },
+
+  setRoutinesModalOpen: (open) => {
+    const anyModalOpen =
+      open ||
+      get().isSettingsOpen ||
+      get().isQuickBookmarkOpen ||
+      get().isTranslateModalOpen ||
+      get().isFeedbackModalOpen ||
+      get().isExtractorModalOpen ||
+      get().isAgentModalOpen ||
+      get().isHistoryModalOpen
+    window.lunuba.tabs.setVisibility(!anyModalOpen)
+    set({ isRoutinesModalOpen: open })
   },
 
   setIncludeActiveTab: (include) => set({ includeActiveTab: include }),

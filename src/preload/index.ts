@@ -1,6 +1,9 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import { IPC } from '@shared/ipcChannels'
 import type {
+  AgentExecResult,
+  AgentPlan,
+  AgentStep,
   AppSettings,
   BookmarkCategory,
   BookmarkLinkStatus,
@@ -8,10 +11,12 @@ import type {
   ExtractedPageData,
   FeedbackPayload,
   FeedbackResponse,
+  HistorySearchResult,
   LayoutBounds,
   PageContext,
   ProfileBookmarksData,
   ProfileInfo,
+  RoutineItem,
   Skill,
   StreamEvent,
   TabInfo,
@@ -182,6 +187,28 @@ const lunubaApi = {
   feedback: {
     send: (payload: FeedbackPayload): Promise<FeedbackResponse> =>
       ipcRenderer.invoke(IPC.FEEDBACK_SEND, payload)
+  },
+  agent: {
+    plan: (tabId: string, goal: string): Promise<AgentPlan> =>
+      ipcRenderer.invoke(IPC.AGENT_PLAN_STEPS, tabId, goal),
+    execute: (tabId: string, steps: AgentStep[]): Promise<AgentExecResult> =>
+      ipcRenderer.invoke(IPC.AGENT_EXECUTE_STEPS, tabId, steps)
+  },
+  history: {
+    search: (query: string, useAi = false): Promise<HistorySearchResult> =>
+      ipcRenderer.invoke(IPC.HISTORY_SEARCH, query, useAi)
+  },
+  routines: {
+    list: (): Promise<RoutineItem[]> => ipcRenderer.invoke(IPC.ROUTINES_LIST),
+    save: (routine: RoutineItem): Promise<RoutineItem[]> =>
+      ipcRenderer.invoke(IPC.ROUTINES_SAVE, routine),
+    delete: (routineId: string): Promise<RoutineItem[]> =>
+      ipcRenderer.invoke(IPC.ROUTINES_DELETE, routineId),
+    run: (routineId: string): Promise<RoutineItem> => ipcRenderer.invoke(IPC.ROUTINES_RUN, routineId)
+  },
+  bridge: {
+    getStatus: (): Promise<{ running: boolean; port: number; token: string; url: string }> =>
+      ipcRenderer.invoke(IPC.BRIDGE_GET_STATUS)
   },
   window: {
     minimize: (): Promise<void> => ipcRenderer.invoke(IPC.WINDOW_MINIMIZE),

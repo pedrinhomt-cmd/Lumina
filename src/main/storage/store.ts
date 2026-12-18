@@ -10,6 +10,7 @@ import type {
   HistoryEntry,
   ProfileBookmarksData,
   ProfileInfo,
+  RoutineItem,
   Skill
 } from '@shared/types'
 
@@ -20,6 +21,7 @@ interface PersistedData {
   profiles: ProfileInfo[]
   skills: Skill[]
   history: HistoryEntry[]
+  routines?: RoutineItem[]
   bookmarksByProfile: Record<string, ProfileBookmarksData>
 }
 
@@ -83,11 +85,15 @@ const DEFAULT_DATA: PersistedData = {
     layoutMode: 'topbar',
     activeProfileId: 'work',
     uiScale: 'auto',
-    autoTranslateToPt: false
+    autoTranslateToPt: false,
+    localBridgeEnabled: false,
+    localBridgePort: 47821,
+    localBridgeToken: ''
   },
   profiles: DEFAULT_PROFILES,
   skills: DEFAULT_SKILLS,
   history: [],
+  routines: [],
   bookmarksByProfile: {}
 }
 
@@ -313,6 +319,38 @@ export class StorageService {
       this.data.history = this.data.history.slice(0, 500)
     }
     this.save()
+  }
+
+  getHistory(): HistoryEntry[] {
+    return this.data.history ?? []
+  }
+
+  getRoutines(): RoutineItem[] {
+    return this.data.routines ?? []
+  }
+
+  saveRoutine(routine: RoutineItem): RoutineItem[] {
+    const list = this.data.routines ?? []
+    const idx = list.findIndex((r) => r.id === routine.id)
+    if (idx >= 0) list[idx] = routine
+    else list.unshift(routine)
+    this.data.routines = list
+    this.save()
+    return list
+  }
+
+  deleteRoutine(routineId: string): RoutineItem[] {
+    this.data.routines = (this.data.routines ?? []).filter((r) => r.id !== routineId)
+    this.save()
+    return this.data.routines
+  }
+
+  ensureBridgeToken(): string {
+    if (!this.data.settings.localBridgeToken) {
+      this.data.settings.localBridgeToken = randomUUID()
+      this.save()
+    }
+    return this.data.settings.localBridgeToken
   }
 
   private ensureProfileBookmarks(profileId: string): ProfileBookmarksData {

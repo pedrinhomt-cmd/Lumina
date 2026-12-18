@@ -11,13 +11,18 @@ import { checkBookmarkUrlStatus, normalizeBookmarkUrl } from './bookmarks/linkCh
 import { translateSingleTextToPtBr } from './translator/translatorService'
 import { sendFeedback } from './feedback/feedbackService'
 import { extractStructuredTabData } from './extractor/pageExtractorService'
-import type { FeedbackPayload } from '@shared/types'
+import { executePageAgentSteps, planPageAgentSteps } from './agent/pageAgentService'
+import { LocalBridgeServer } from './bridge/localBridgeServer'
+import { searchHistorySemantic } from './history/historySearchService'
+import { runRoutine } from './routines/routineService'
+import type { AgentStep, FeedbackPayload, RoutineItem } from '@shared/types'
 
 let mainWindow: BrowserWindow | null = null
 let storage: StorageService
 let tabManager: TabManager
 let aiService: AIService
 let updater: UpdaterService
+let localBridge: LocalBridgeServer
 
 function createWindow(): void {
   const { width: workWidth, height: workHeight } = screen.getPrimaryDisplay().workAreaSize
@@ -44,9 +49,11 @@ function createWindow(): void {
   tabManager = new TabManager(mainWindow, storage)
   aiService = new AIService(mainWindow, storage, tabManager)
   updater = new UpdaterService(mainWindow)
+  localBridge = new LocalBridgeServer(storage, tabManager)
 
   registerIpcHandlers()
   updater.start()
+  localBridge.syncWithSettings()
 
   if (process.env['ELECTRON_RENDERER_URL']) {
     mainWindow.loadURL(process.env['ELECTRON_RENDERER_URL'])
@@ -218,9 +225,11 @@ function registerIpcHandlers(): void {
   // Settings & Skills
   ipcMain.handle(IPC.SETTINGS_GET, () => storage.getSettings())
   ipcMain.handle(IPC.SETTINGS_SAVE_API_KEY, (_e, apiKey: string) => storage.saveGeminiApiKey(apiKey))
-  ipcMain.handle(IPC.SETTINGS_UPDATE, (_e, partial: Partial<Omit<AppSettings, 'hasApiKey'>>) =>
-    storage.updateSettings(partial)
-  )
+  ipcMain.handle(IPC.SETTINGS_UPDATE, (_e, partial: Partial<Omit<AppSettings, 'hasApiKey'>>) => {
+    const updated = storage.updateSettings(partial)
+    localBridge.syncWithSettings()
+    return updated
+  })
   ipcMain.handle(IPC.SKILLS_LIST, () => storage.getSkills())
   ipcMain.handle(IPC.SKILLS_SAVE, (_e, skill: Skill) => storage.saveSkill(skill))
   ipcMain.handle(IPC.SKILLS_DELETE, (_e, skillId: string) => storage.deleteSkill(skillId))
@@ -232,6 +241,28 @@ function registerIpcHandlers(): void {
 
   // Feedback & Suggestions
   ipcMain.handle(IPC.FEEDBACK_SEND, (_e, payload: FeedbackPayload) => sendFeedback(payload))
+
+  // Page Agent Executor
+  ipcMain.handle(IPC.AGENT_PLAN_STEPS, (_e, tabId: string, goal: string) =>
+    planPageAgentSteps(tabId, goal, tabManager, storage)
+  )
+  ipcMain.handle(IPC.AGENT_EXECUTE_STEPS, (_e, tabId: string, steps: AgentStep[]) =>
+    executePageAgentSteps(tabId, steps, tabManager, storage)
+  )
+
+  // Semantic History Search
+  ipcMain.handle(IPC.HISTORY_SEARCH, (_e, query: string, useAi = false) =>
+    searchHistorySemantic(query, useAi, storage)
+  )
+
+  // Routines & Monitoring
+  ipcMain.handle(IPC.ROUTINES_LIST, () => storage.getRoutines())
+  ipcMain.handle(IPC.ROUTINES_SAVE, (_e, routine: RoutineItem) => storage.saveRoutine(routine))
+  ipcMain.handle(IPC.ROUTINES_DELETE, (_e, routineId: string) => storage.deleteRoutine(routineId))
+  ipcMain.handle(IPC.ROUTINES_RUN, (_e, routineId: string) => runRoutine(routineId, storage))
+
+  // Local Bridge (MCP / HTTP API)
+  ipcMain.handle(IPC.BRIDGE_GET_STATUS, () => localBridge.getStatus())
 
   // Window Controls
   ipcMain.handle(IPC.WINDOW_MINIMIZE, () => mainWindow?.minimize())

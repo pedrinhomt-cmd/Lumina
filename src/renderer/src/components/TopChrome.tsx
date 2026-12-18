@@ -4,9 +4,12 @@ import {
   ArrowLeft,
   ArrowRight,
   Bookmark,
+  Bot,
+  CalendarClock,
   ChevronDown,
   FileCode2,
   Globe,
+  History,
   Languages,
   Loader2,
   MessageSquarePlus,
@@ -48,6 +51,9 @@ export const TopChrome: React.FC<TopChromeProps> = ({
     setTranslateModalOpen,
     setFeedbackModalOpen,
     setExtractorModalOpen,
+    setAgentModalOpen,
+    setHistoryModalOpen,
+    setRoutinesModalOpen,
     setSettings
   } = useBrowserStore()
 
@@ -334,6 +340,17 @@ export const TopChrome: React.FC<TopChromeProps> = ({
                     </button>
                   </div>
 
+                  {/* Page Agent Executor */}
+                  <button
+                    type="button"
+                    onClick={() => setAgentModalOpen(true)}
+                    className="p-1 rounded-md text-lunuba-muted hover:text-[#9A740E] hover:bg-lunuba-goldSoft transition-colors shrink-0"
+                    title="Agente Executor na Aba (com aprovação)"
+                    aria-label="Agente Executor na Aba"
+                  >
+                    <Bot className="w-3.5 h-3.5" />
+                  </button>
+
                   {/* Structured Extractor (Markdown / JSON for AI & Agents) */}
                   <button
                     type="button"
@@ -416,6 +433,24 @@ export const TopChrome: React.FC<TopChromeProps> = ({
                 by BookmarkPro
               </span>
             </span>
+          </button>
+
+          <button
+            onClick={() => setHistoryModalOpen(true)}
+            className="p-1.5 rounded-lg text-lunuba-muted hover:bg-lunuba-surface hover:text-lunuba-ink transition-colors"
+            title="Busca Semântica no Histórico"
+            aria-label="Busca Semântica no Histórico"
+          >
+            <History className="w-4 h-4" />
+          </button>
+
+          <button
+            onClick={() => setRoutinesModalOpen(true)}
+            className="p-1.5 rounded-lg text-lunuba-muted hover:bg-lunuba-surface hover:text-lunuba-ink transition-colors"
+            title="Rotinas & Monitoramento de Páginas"
+            aria-label="Rotinas & Monitoramento"
+          >
+            <CalendarClock className="w-4 h-4" />
           </button>
 
           <button
