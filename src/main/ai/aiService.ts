@@ -1,4 +1,4 @@
-import { GoogleGenAI } from '@google/genai'
+import { GoogleGenAI, Type, type Content, type FunctionDeclaration } from '@google/genai'
 import type { BrowserWindow } from 'electron'
 import type { ChatMessage, PageContext, StreamEvent } from '@shared/types'
 import { IPC } from '@shared/ipcChannels'
@@ -6,14 +6,90 @@ import type { StorageService } from '../storage/store'
 import type { TabManager } from '../tabs/tabManager'
 import { extractTabContext } from '../tabs/contextExtractor'
 
-const SYSTEM_INSTRUCTION = `Você é o assistente de IA nativo do navegador Lumina (inspirado no Dia Browser).
+const SYSTEM_INSTRUCTION = `Você é o assistente de IA nativo e agente navegador do Lumina (inspirado no Dia Browser).
 Suas características:
 - Responda no mesmo idioma do usuário (por padrão, Português do Brasil).
 - Seja direto, claro, organizado com Markdown limpo e focado em produtividade.
-- Você TEM acesso real ao contexto do navegador Lumina fornecido na mensagem (abas abertas, histórico de sites acessados hoje e recentes, favoritos do Favorito by BookmarkPro e rotinas salvas). Use esses dados reais para responder perguntas como "quantos sites acessei hoje?", "o que abri mais cedo?" ou "quais favoritos tenho?".
-- Nunca diga que o Lumina não rastreia histórico ou sugira "Ctrl+H" quando os dados reais do histórico estiverem no contexto.
+- Você PODE navegar de verdade no navegador usando suas ferramentas (open_tab, navigate_tab, close_tab, switch_tab, reload_tab, translate_tab, open_bookmarks). Sempre que o usuário pedir para abrir um site, fechar uma aba, trocar de aba, navegar para uma URL, recarregar ou traduzir, CHAME A FERRAMENTA correspondente imediatamente e depois confirme o que foi feito.
+- Você TEM acesso real ao contexto do navegador Lumina fornecido na mensagem (lista de abas abertas com seus IDs, histórico de sites acessados hoje e recentes, favoritos do Favorito by BookmarkPro e rotinas salvas). Use esses dados reais para responder perguntas como "quantos sites acessei hoje?", "o que abri mais cedo?" ou "quais favoritos tenho?".
+- Nunca diga que não consegue abrir/fechar abas ou que o Lumina não rastreia histórico.
 - Quando receber o conteúdo de uma ou mais abas do navegador, baseie sua resposta fielmente nesses conteúdos e cite o título da aba quando estiver comparando ou referenciando páginas.
 - Se uma aba estiver bloqueada por privacidade ou sem conteúdo legível, avise o usuário de forma transparente.`
+
+const BROWSER_TOOLS: FunctionDeclaration[] = [
+  {
+    name: 'open_tab',
+    description: 'Abre uma nova aba no navegador Lumina com a URL informada.',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        url: { type: Type.STRING, description: 'URL completa para abrir (ex.: https://www.youtube.com)' }
+      },
+      required: ['url']
+    }
+  },
+  {
+    name: 'navigate_tab',
+    description: 'Navega uma aba existente (ou a aba ativa) para a URL informada.',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        url: { type: Type.STRING, description: 'URL de destino (ex.: https://g1.globo.com)' },
+        tabId: { type: Type.STRING, description: 'ID opcional da aba; se omitido, usa a aba ativa.' }
+      },
+      required: ['url']
+    }
+  },
+  {
+    name: 'close_tab',
+    description: 'Fecha uma aba aberta do navegador.',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        tabId: { type: Type.STRING, description: 'ID da aba a fechar; se omitido, fecha a aba ativa.' }
+      }
+    }
+  },
+  {
+    name: 'switch_tab',
+    description: 'Alterna o foco para outra aba aberta pelo tabId.',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        tabId: { type: Type.STRING, description: 'ID da aba para ativar.' }
+      },
+      required: ['tabId']
+    }
+  },
+  {
+    name: 'reload_tab',
+    description: 'Recarrega a aba atual ou a aba especificada.',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        tabId: { type: Type.STRING, description: 'ID opcional da aba.' }
+      }
+    }
+  },
+  {
+    name: 'translate_tab',
+    description: 'Traduz a página da aba atual para Português (Brasil) usando o Tradutor Nativo.',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        tabId: { type: Type.STRING, description: 'ID opcional da aba.' }
+      }
+    }
+  },
+  {
+    name: 'open_bookmarks',
+    description: 'Abre o gerenciador nativo Favorito by BookmarkPro em uma aba.',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {}
+    }
+  }
+]
 
 export interface SendMessagePayload {
   requestId: string
@@ -67,7 +143,7 @@ export class AIService {
       ? `${combinedContext}\n\n---\nPERGUNTA DO USUÁRIO:\n${payload.prompt}`
       : payload.prompt
 
-    const contents = [
+    const contents: Content[] = [
       ...payload.history.slice(-10).map((msg) => ({
         role: msg.role === 'assistant' ? 'model' : 'user',
         parts: [{ text: msg.content }]
@@ -84,23 +160,64 @@ export class AIService {
     void (async () => {
       try {
         const ai = new GoogleGenAI({ apiKey })
-        const responseStream = await ai.models.generateContentStream({
-          model: modelName,
-          contents,
-          config: {
-            systemInstruction: SYSTEM_INSTRUCTION
-          }
-        })
 
-        for await (const chunk of responseStream) {
-          const text = chunk.text
-          if (text) {
-            this.emit({
-              requestId: payload.requestId,
-              type: 'chunk',
-              text
+        for (let round = 0; round < 4; round++) {
+          const responseStream = await ai.models.generateContentStream({
+            model: modelName,
+            contents,
+            config: {
+              systemInstruction: SYSTEM_INSTRUCTION,
+              tools: [{ functionDeclarations: BROWSER_TOOLS }]
+            }
+          })
+
+          const pendingCalls: Array<{ name: string; args: Record<string, unknown> }> = []
+
+          for await (const chunk of responseStream) {
+            const text = chunk.text
+            if (text) {
+              this.emit({
+                requestId: payload.requestId,
+                type: 'chunk',
+                text
+              })
+            }
+            if (Array.isArray(chunk.functionCalls)) {
+              for (const fc of chunk.functionCalls) {
+                if (fc.name) {
+                  pendingCalls.push({
+                    name: fc.name,
+                    args: (fc.args as Record<string, unknown>) ?? {}
+                  })
+                }
+              }
+            }
+          }
+
+          if (pendingCalls.length === 0) break
+
+          contents.push({
+            role: 'model',
+            parts: pendingCalls.map((fc) => ({
+              functionCall: { name: fc.name, args: fc.args }
+            }))
+          })
+
+          const responseParts = []
+          for (const fc of pendingCalls) {
+            const result = await this.executeBrowserTool(fc.name, fc.args)
+            responseParts.push({
+              functionResponse: {
+                name: fc.name,
+                response: result
+              }
             })
           }
+
+          contents.push({
+            role: 'user',
+            parts: responseParts
+          })
         }
 
         this.emit({ requestId: payload.requestId, type: 'done' })
@@ -116,6 +233,59 @@ export class AIService {
     })()
 
     return { usedTabs }
+  }
+
+  private async executeBrowserTool(
+    name: string,
+    args: Record<string, unknown>
+  ): Promise<Record<string, unknown>> {
+    const activeId = this.tabManager.getState().activeTabId
+    const targetId = typeof args.tabId === 'string' && args.tabId ? args.tabId : activeId
+
+    try {
+      switch (name) {
+        case 'open_tab': {
+          const url = typeof args.url === 'string' ? args.url : undefined
+          const tab = this.tabManager.createTab(url)
+          return { ok: true, tabId: tab.id, url: tab.url }
+        }
+        case 'navigate_tab': {
+          const url = typeof args.url === 'string' ? args.url : ''
+          if (!targetId || !url) return { ok: false, error: 'tabId ou url ausente' }
+          this.tabManager.navigate(targetId, url)
+          return { ok: true, tabId: targetId, url }
+        }
+        case 'close_tab': {
+          if (!targetId) return { ok: false, error: 'Nenhuma aba para fechar' }
+          this.tabManager.closeTab(targetId)
+          return { ok: true, closedTabId: targetId }
+        }
+        case 'switch_tab': {
+          const id = typeof args.tabId === 'string' ? args.tabId : ''
+          if (!id) return { ok: false, error: 'tabId ausente' }
+          this.tabManager.selectTab(id)
+          return { ok: true, activeTabId: id }
+        }
+        case 'reload_tab': {
+          if (!targetId) return { ok: false, error: 'Nenhuma aba para recarregar' }
+          this.tabManager.reload(targetId)
+          return { ok: true, reloadedTabId: targetId }
+        }
+        case 'translate_tab': {
+          if (!targetId) return { ok: false, error: 'Nenhuma aba para traduzir' }
+          await this.tabManager.translateTab(targetId)
+          return { ok: true, translatedTabId: targetId }
+        }
+        case 'open_bookmarks': {
+          const tab = this.tabManager.openBookmarksTab()
+          return { ok: true, tabId: tab.id }
+        }
+        default:
+          return { ok: false, error: `Ferramenta desconhecida: ${name}` }
+      }
+    } catch (err) {
+      return { ok: false, error: err instanceof Error ? err.message : String(err) }
+    }
   }
 
   private buildBrowserMemoryBlock(): string {
@@ -144,9 +314,17 @@ export class AIService {
     const skills = this.storage.getSkills()
     const activeTab = allTabs.find((t) => t.id === this.tabManager.getState().activeTabId)
 
+    const openTabsList = allTabs
+      .map(
+        (t) =>
+          `  • id="${t.id}" | ${t.id === activeTab?.id ? '[ATIVA] ' : ''}${t.title} (${t.url})`
+      )
+      .join('\n')
+
     const lines = [
       `MEMÓRIA NATIVA E FERRAMENTAS DO NAVEGADOR LUMINA:`,
       `- Perfil ativo: ${profile.name} | Abas abertas agora: ${allTabs.length}`,
+      `Abas abertas:\n${openTabsList || '  (nenhuma)'}`,
       `- Aba ativa: ${activeTab ? `${activeTab.title} (${activeTab.url}) | Traduzida: ${activeTab.isTranslated ? 'Sim' : 'Não'} | Idioma: ${activeTab.detectedLang ?? 'auto'}` : 'nenhuma'}`,
       `- Acessos hoje: ${todayEntries.length} visita(s) em ${todayUniqueUrls.length} site(s) único(s)`,
       `- Favoritos no perfil (Favorito by BookmarkPro): ${bookmarksData.bookmarks.length} salvo(s) em ${bookmarksData.categories.length} categoria(s)`,
