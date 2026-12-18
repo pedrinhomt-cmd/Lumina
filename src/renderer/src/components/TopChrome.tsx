@@ -395,7 +395,12 @@ export const TopChrome: React.FC<TopChromeProps> = ({
                 isBookmarksTab ? 'text-lunuba-gold fill-lunuba-gold' : 'text-lunuba-gold'
               }`}
             />
-            <span className="hidden lg:inline">Favorito by BookmarkPro</span>
+            <span className="hidden lg:inline">
+              Favorito{' '}
+              <span className="text-[0.65rem] font-normal text-lunuba-muted/75">
+                by BookmarkPro
+              </span>
+            </span>
           </button>
 
           <button
