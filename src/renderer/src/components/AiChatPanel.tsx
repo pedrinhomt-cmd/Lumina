@@ -3,9 +3,12 @@ import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import {
   AtSign,
+  Bot,
+  CheckCircle2,
   Eye,
   EyeOff,
   Loader2,
+  Play,
   Send,
   Settings,
   Sparkles,
@@ -13,8 +16,110 @@ import {
   X
 } from 'lucide-react'
 import { useBrowserStore } from '../store/useBrowserStore'
-import type { Skill } from '@shared/types'
+import type { ChatMessage, Skill } from '@shared/types'
 import { LuminaMascot } from './LuminaMascot'
+
+const InlineAgentCard: React.FC<{ msg: ChatMessage }> = ({ msg }) => {
+  const { updateMessage } = useBrowserStore()
+  const plan = msg.agentPlan
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(
+    () => new Set(plan?.steps.map((s) => s.id) ?? [])
+  )
+  const [isExecuting, setIsExecuting] = useState(false)
+  const [execError, setExecError] = useState('')
+
+  if (!plan) return null
+
+  const toggleStep = (id: string): void => {
+    const next = new Set(selectedIds)
+    if (next.has(id)) next.delete(id)
+    else next.add(id)
+    setSelectedIds(next)
+  }
+
+  const handleExecute = async (): Promise<void> => {
+    const approved = plan.steps.filter((s) => selectedIds.has(s.id))
+    if (approved.length === 0) return
+    setIsExecuting(true)
+    setExecError('')
+    try {
+      const res = await window.lunuba.agent.execute(plan.tabId, approved)
+      updateMessage(msg.id, {
+        agentPlan: {
+          ...plan,
+          executed: true,
+          logs: res.logs,
+          extractedText: res.extractedText
+        }
+      })
+    } catch (err) {
+      setExecError(err instanceof Error ? err.message : 'Erro ao executar ações.')
+    } finally {
+      setIsExecuting(false)
+    }
+  }
+
+  return (
+    <div className="mt-2 p-2.5 rounded-xl bg-lunuba-surface/60 border border-lunuba-border space-y-2">
+      <div className="flex items-center justify-between text-[0.68rem] font-semibold text-lunuba-ink">
+        <span className="flex items-center gap-1">
+          <Bot className="w-3.5 h-3.5 text-lunuba-gold" />
+          <span>Plano de ação ({plan.steps.length})</span>
+        </span>
+        {plan.executed && (
+          <span className="text-emerald-700 flex items-center gap-1">
+            <CheckCircle2 className="w-3 h-3" /> Executado
+          </span>
+        )}
+      </div>
+
+      <div className="space-y-1">
+        {plan.steps.map((step, i) => (
+          <label
+            key={step.id}
+            className="flex items-start gap-1.5 p-1.5 rounded-lg bg-white border border-lunuba-border/70 cursor-pointer text-[0.7rem]"
+          >
+            <input
+              type="checkbox"
+              disabled={plan.executed}
+              checked={selectedIds.has(step.id)}
+              onChange={() => toggleStep(step.id)}
+              className="mt-0.5 accent-[#D8A71C]"
+            />
+            <span>
+              <strong>{i + 1}. [{step.action}]</strong> {step.description}
+            </span>
+          </label>
+        ))}
+      </div>
+
+      {execError && <p className="text-[0.68rem] text-rose-600">{execError}</p>}
+
+      {!plan.executed ? (
+        <button
+          type="button"
+          disabled={isExecuting || selectedIds.size === 0}
+          onClick={() => void handleExecute()}
+          className="w-full py-1.5 px-3 rounded-lg text-[0.72rem] font-semibold bg-lunuba-gold text-lunuba-ink hover:brightness-95 disabled:opacity-40 flex items-center justify-center gap-1.5"
+        >
+          {isExecuting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5" />}
+          <span>Aprovar e Executar</span>
+        </button>
+      ) : (
+        <div className="text-[0.68rem] text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-lg p-2 space-y-1">
+          {(plan.logs ?? []).map((l, idx) => (
+            <div key={idx}>• {l}</div>
+          ))}
+          {plan.extractedText && (
+            <pre className="mt-1 p-2 rounded bg-white border border-emerald-200 text-[0.66rem] whitespace-pre-wrap max-h-32 overflow-y-auto">
+              {plan.extractedText}
+            </pre>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
 
 interface AiChatPanelProps {
   onSendPrompt: (prompt: string) => Promise<void>
@@ -168,6 +273,34 @@ export const AiChatPanel: React.FC<AiChatPanelProps> = ({ onSendPrompt }) => {
                 ))}
               </div>
             )}
+
+            {/* Chat-native Tool Shortcuts */}
+            <div className="w-full mt-3 pt-3 border-t border-lunuba-border/60 flex flex-wrap justify-center gap-1.5">
+              {[
+                { cmd: '/agir ', label: 'Agir na página', fillOnly: true },
+                { cmd: '/extrair', label: 'Extrair Markdown', fillOnly: false },
+                { cmd: '/historico ', label: 'Buscar histórico', fillOnly: true },
+                { cmd: '/rotinas', label: 'Rotinas', fillOnly: false },
+                { cmd: '/traduzir-pagina', label: 'Traduzir aba (Alt+T)', fillOnly: false }
+              ].map((tool) => (
+                <button
+                  key={tool.cmd}
+                  type="button"
+                  onClick={() => {
+                    if (tool.fillOnly) {
+                      setInput(tool.cmd)
+                      textareaRef.current?.focus()
+                    } else {
+                      void onSendPrompt(tool.cmd)
+                    }
+                  }}
+                  className="px-2.5 py-1 rounded-full bg-lunuba-surface/80 border border-lunuba-border hover:border-lunuba-gold text-[0.68rem] text-lunuba-ink flex items-center gap-1 transition-colors"
+                >
+                  <span className="font-mono text-[#9A740E] font-semibold">{tool.cmd.trim()}</span>
+                  <span>{tool.label}</span>
+                </button>
+              ))}
+            </div>
           </div>
         ) : (
           messages.map((msg) => (
@@ -196,8 +329,31 @@ export const AiChatPanel: React.FC<AiChatPanelProps> = ({ onSendPrompt }) => {
                 }`}
               >
                 {msg.role === 'assistant' ? (
-                  msg.content ? (
-                    <ReactMarkdown remarkPlugins={[remarkGfm]}>{msg.content}</ReactMarkdown>
+                  msg.content || msg.agentPlan ? (
+                    <>
+                      {msg.content && (
+                        <ReactMarkdown
+                          remarkPlugins={[remarkGfm]}
+                          components={{
+                            a: ({ href, children }) => (
+                              <a
+                                href={href}
+                                onClick={(e) => {
+                                  e.preventDefault()
+                                  if (href) void window.lunuba.tabs.create(href)
+                                }}
+                                className="text-[#9A740E] underline cursor-pointer"
+                              >
+                                {children}
+                              </a>
+                            )
+                          }}
+                        >
+                          {msg.content}
+                        </ReactMarkdown>
+                      )}
+                      {msg.agentPlan && <InlineAgentCard msg={msg} />}
+                    </>
                   ) : (
                     <span className="flex items-center gap-1.5 text-lunuba-muted">
                       <Loader2 className="w-3.5 h-3.5 animate-spin text-lunuba-gold" />

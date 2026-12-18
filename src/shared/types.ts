@@ -34,6 +34,15 @@ export interface ChatMessage {
   content: string
   timestamp: number
   contextTabs?: { id: string; title: string; url: string }[]
+  agentPlan?: {
+    tabId: string
+    goal: string
+    summary: string
+    steps: AgentStep[]
+    executed?: boolean
+    logs?: string[]
+    extractedText?: string
+  }
 }
 
 export interface PageContext {

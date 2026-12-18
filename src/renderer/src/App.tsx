@@ -57,6 +57,7 @@ export default function App(): React.ReactElement {
     toggleAiPanel,
     addMessage,
     appendToMessage,
+    updateMessage,
     setStreaming
   } = useBrowserStore()
 
@@ -279,6 +280,124 @@ export default function App(): React.ReactElement {
         timestamp: Date.now()
       })
 
+      const trimmedPrompt = prompt.trim()
+
+      // Slash tool integrations directly inside Lumina AI chat
+      if (/^\/agir\b/i.test(trimmedPrompt)) {
+        const goal = trimmedPrompt.replace(/^\/agir\s*/i, '').trim()
+        if (!state.activeTabId || !goal) {
+          updateMessage(assistantMsgId, {
+            content:
+              'Digite o objetivo após `/agir`. Exemplo:\n`/agir preencha nome com Pedro e e-mail com pedro@exemplo.com`'
+          })
+          return
+        }
+        try {
+          const plan = await window.lunuba.agent.plan(state.activeTabId, goal)
+          updateMessage(assistantMsgId, {
+            content: plan.summary,
+            agentPlan: {
+              tabId: state.activeTabId,
+              goal: plan.goal,
+              summary: plan.summary,
+              steps: plan.steps
+            }
+          })
+        } catch (err) {
+          updateMessage(assistantMsgId, {
+            content: `Erro no Agente Executor: ${err instanceof Error ? err.message : String(err)}`
+          })
+        }
+        return
+      }
+
+      if (/^\/extrair\b/i.test(trimmedPrompt)) {
+        if (!state.activeTabId) {
+          updateMessage(assistantMsgId, { content: 'Nenhuma aba ativa para extrair.' })
+          return
+        }
+        try {
+          const data = await window.lunuba.tabs.extractStructured(state.activeTabId)
+          const preview =
+            data.markdown.length > 6000
+              ? `${data.markdown.slice(0, 6000)}\n\n... *(truncado em 6000 caracteres — use o ícone Extrator na barra para baixar completo)*`
+              : data.markdown
+          updateMessage(assistantMsgId, {
+            content: `**Extração concluída** (${data.wordCount} palavras • ${data.json.links.length} links • ${data.json.tables.length} tabelas)\n\n${preview}`
+          })
+        } catch (err) {
+          updateMessage(assistantMsgId, {
+            content: `Erro ao extrair página: ${err instanceof Error ? err.message : String(err)}`
+          })
+        }
+        return
+      }
+
+      if (/^\/historico\b/i.test(trimmedPrompt)) {
+        const query = trimmedPrompt.replace(/^\/historico\s*/i, '').trim()
+        try {
+          const res = await window.lunuba.history.search(query, Boolean(query))
+          const lines = res.entries
+            .slice(0, 10)
+            .map((e) => `- [${e.title || e.url}](${e.url})`)
+            .join('\n')
+          updateMessage(assistantMsgId, {
+            content:
+              (res.aiSummary ? `${res.aiSummary}\n\n` : '') +
+              (lines || 'Nenhuma página encontrada no histórico.')
+          })
+        } catch (err) {
+          updateMessage(assistantMsgId, {
+            content: `Erro ao buscar histórico: ${err instanceof Error ? err.message : String(err)}`
+          })
+        }
+        return
+      }
+
+      if (/^\/rotinas\b/i.test(trimmedPrompt)) {
+        const arg = trimmedPrompt.replace(/^\/rotinas\s*/i, '').trim().toLowerCase()
+        try {
+          const list = await window.lunuba.routines.list()
+          if (list.length === 0) {
+            updateMessage(assistantMsgId, {
+              content:
+                'Você ainda não tem rotinas salvas. Crie uma no ícone de **Rotinas** na barra superior!'
+            })
+            return
+          }
+          const matched = arg
+            ? list.find((r) => r.name.toLowerCase().includes(arg))
+            : null
+          if (matched) {
+            const ran = await window.lunuba.routines.run(matched.id)
+            updateMessage(assistantMsgId, {
+              content: `**Rotina "${ran.name}" executada:**\n\n${ran.lastOutput || ''}`
+            })
+          } else {
+            const summary = list
+              .map((r) => `- **${r.name}** (${r.urls.length} URL(s)) — use \`/rotinas ${r.name}\``)
+              .join('\n')
+            updateMessage(assistantMsgId, {
+              content: `**Suas rotinas salvas:**\n${summary}`
+            })
+          }
+        } catch (err) {
+          updateMessage(assistantMsgId, {
+            content: `Erro nas rotinas: ${err instanceof Error ? err.message : String(err)}`
+          })
+        }
+        return
+      }
+
+      if (/^\/traduzir-pagina\b/i.test(trimmedPrompt)) {
+        if (!state.activeTabId) return
+        await window.lunuba.tabs.toggleTranslate(state.activeTabId)
+        updateMessage(assistantMsgId, {
+          content: 'Tradução nativa da página alternada (`Alt+T`).'
+        })
+        return
+      }
+
       streamingIdRef.current = assistantMsgId
       setStreaming(true, assistantMsgId)
 
@@ -289,7 +408,7 @@ export default function App(): React.ReactElement {
         contextTabIds: tabIdList
       })
     },
-    [addMessage, setStreaming]
+    [addMessage, updateMessage, setStreaming]
   )
 
   const handleAskAiFromOmnibox = useCallback(

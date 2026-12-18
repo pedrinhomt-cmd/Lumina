@@ -58,6 +58,7 @@ interface BrowserState {
   clearExtraContextTabs: () => void
   addMessage: (msg: ChatMessage) => void
   appendToMessage: (id: string, chunk: string) => void
+  updateMessage: (id: string, partial: Partial<ChatMessage>) => void
   setStreaming: (streaming: boolean, messageId?: string | null) => void
   clearChat: () => void
 }
@@ -235,6 +236,11 @@ export const useBrowserStore = create<BrowserState>((set, get) => ({
   appendToMessage: (id, chunk) =>
     set((state) => ({
       messages: state.messages.map((m) => (m.id === id ? { ...m, content: m.content + chunk } : m))
+    })),
+
+  updateMessage: (id, partial) =>
+    set((state) => ({
+      messages: state.messages.map((m) => (m.id === id ? { ...m, ...partial } : m))
     })),
 
   setStreaming: (isStreaming, streamingMessageId = null) =>
