@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-18T02:27:13.510Z",
-  "latestVersion": "v0.1.7",
+  "generatedAt": "2026-12-18T02:02:24.700Z",
+  "latestVersion": "v0.1.8",
   "tools": [
     "Geral",
     "IA / Painel Lateral",
@@ -29,8 +29,17 @@
         "Configurações & Privacidade"
       ],
       "versions": [],
-      "count": 7,
+      "count": 8,
       "items": [
+        {
+          "hash": "1baf3b7",
+          "category": "novo",
+          "tools": [
+            "Site Oficial",
+            "Sugestões & Feedback"
+          ],
+          "title": "auto-discover tools for suggestions and group daily changelog"
+        },
         {
           "hash": "e53f8f4",
           "category": "novo",
